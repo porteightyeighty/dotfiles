@@ -99,6 +99,19 @@ function y() {
 }
 
 
+# Deactivate the active venv. The `deactivate` function only exists if
+# `activate` was sourced in THIS shell; when VIRTUAL_ENV is inherited from a
+# parent process (new tab, tmux pane, Claude Code, ...) the function is absent,
+# so fall back to manually unsetting the var and stripping its bin from PATH.
+function _auto_venv_deactivate() {
+    if typeset -f deactivate >/dev/null 2>&1; then
+        deactivate >/dev/null 2>&1
+    elif [[ -n "$VIRTUAL_ENV" ]]; then
+        path=(${path:#$VIRTUAL_ENV/bin})
+        unset VIRTUAL_ENV VIRTUAL_ENV_PROMPT
+    fi
+}
+
 # Auto (de)activate a Python venv based on the current directory.
 # Walks up from $PWD looking for a `.venv`; activates it on entry and
 # deactivates when you leave the project tree (or move to one without a venv).
@@ -115,7 +128,7 @@ function _auto_venv() {
     if [[ -n "$found" ]]; then
         # Activate (or switch) if it isn't the currently active venv.
         if [[ "$VIRTUAL_ENV" != "$found" ]]; then
-            [[ -n "$VIRTUAL_ENV" ]] && deactivate >/dev/null 2>&1
+            [[ -n "$VIRTUAL_ENV" ]] && _auto_venv_deactivate
             source "$found/bin/activate"
         fi
         # Always re-assert the venv's bin at the front of PATH. When the venv is
@@ -125,7 +138,7 @@ function _auto_venv() {
         path=("$found/bin" ${path:#$found/bin})
     elif [[ -n "$VIRTUAL_ENV" ]]; then
         # Left the project tree: deactivate.
-        deactivate >/dev/null 2>&1
+        _auto_venv_deactivate
     fi
 }
 
