@@ -93,11 +93,7 @@ return {
 			end, "[G]it [B]lame line")
 			map("n", "<leader>gB", gs.toggle_current_line_blame, "[G]it toggle line [B]lame")
 
-			-- Diff current file
-			map("n", "<leader>gd", gs.diffthis, "[G]it [D]iff this")
-			map("n", "<leader>gD", function()
-				gs.diffthis("~")
-			end, "[G]it [D]iff this (against last commit)")
+			-- (Full-file / history diffs live in diffview: <leader>gd/gh/gH.)
 
 			-- Hunk text object (e.g. dih / vih)
 			map({ "o", "x" }, "ih", gs.select_hunk, "Inner [H]unk")
