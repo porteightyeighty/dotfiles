@@ -238,4 +238,5 @@ in
   xdg.configFile."nvim".source = link "dot-config/nvim";
   xdg.configFile."ghostty".source = link "dot-config/ghostty";
   xdg.configFile."yazi".source = link "dot-config/yazi";
+  xdg.configFile."bat".source = link "dot-config/bat";
 }
