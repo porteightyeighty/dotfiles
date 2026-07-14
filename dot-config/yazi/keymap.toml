@@ -151,6 +151,13 @@ keymap = [
     { on = "{", run = "tab_swap -1", desc = "Swap current tab with previous tab" },
     { on = "}", run = "tab_swap 1",  desc = "Swap current tab with next tab" },
 
+    # Salesforce (plugin sf)
+    { on = [ "F", "d" ], run = "plugin sf -- deploy",           desc = "sf: deploy selected/hovered" },
+    { on = [ "F", "r" ], run = "plugin sf -- retrieve",         desc = "sf: retrieve selected/hovered" },
+    { on = [ "F", "D" ], run = "plugin sf -- deploy-tracked",   desc = "sf: deploy all tracked changes" },
+    { on = [ "F", "R" ], run = "plugin sf -- retrieve-tracked", desc = "sf: retrieve all tracked changes" },
+    { on = [ "F", "o" ], run = "plugin sf -- org",              desc = "sf: switch target org" },
+
     # Tasks
     { on = "w", run = "tasks:show", desc = "Show task manager" },
 
