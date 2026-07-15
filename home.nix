@@ -97,15 +97,24 @@ in
   programs.tmux = {
     enable = true;
     prefix = "C-b";
-    plugins = with pkgs.tmuxPlugins; [ sensible vim-tmux-navigator resurrect continuum];
+    plugins = with pkgs.tmuxPlugins; [
+      sensible
+      vim-tmux-navigator
+      resurrect
+      {
+        plugin = continuum;
+        extraConfig = ''
+          set -g @continuum-restore 'on'
+          set -g @continuum-boot 'on'
+          set -g @continuum-save-interval '10'
+        '';
+      }
+    ];
     # Required for image.nvim's kitty graphics protocol to pass through tmux
     # to Ghostty (inline Jupyter/molten plots).
     extraConfig = ''
       set -gq allow-passthrough on
       set -g visual-activity off
-      set -g @continuum-restore 'on'
-      set -g @continuum-boot 'on'
-      set -g @continuum-save-interval '10'
     '';
   };
 
