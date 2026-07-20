@@ -25,9 +25,6 @@ return {
 					settings = {
 						java = {
 							signatureHelp = { enabled = true, description = { enabled = true } },
-							configuration = {
-								runtimes = {},
-							},
 						},
 					},
 				})

@@ -7,10 +7,7 @@ return {
       'nvim-neotest/nvim-nio',
     },
     keys = {
-      { "<F5>", function() require("dap").continue() end, desc = "Debug: Start/Continue" },
-      { "<F10>", function() require("dap").step_over() end, desc = "Debug: Step Over" },
-      { "<F11>", function() require("dap").step_into() end, desc = "Debug: Step Into" },
-      { "<F12>", function() require("dap").step_out() end, desc = "Debug: Step Out" },
+      { "<leader>dc", function() require("dap").continue() end, desc = "[D]ebug: Start/[C]ontinue" },
       { "<leader>do", function() require("dap").step_over() end, desc = "[D]ebug: Step [O]ver" },
       { "<leader>di", function() require("dap").step_into() end, desc = "[D]ebug: Step [I]nto" },
       { "<leader>dO", function() require("dap").step_out() end, desc = "[D]ebug: Step [O]ut" },
