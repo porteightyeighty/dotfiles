@@ -18,18 +18,11 @@ vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
 vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
 -- Disable arrow keys in normal mode
-vim.keymap.set("n", "<left>", function()
-	vim.notify("Use h to move!!")
-end)
-vim.keymap.set("n", "<right>", function()
-	vim.notify("Use l to move!!")
-end)
-vim.keymap.set("n", "<up>", function()
-	vim.notify("Use k to move!!")
-end)
-vim.keymap.set("n", "<down>", function()
-	vim.notify("Use j to move!!")
-end)
+for arrow, key in pairs({ left = "h", right = "l", up = "k", down = "j" }) do
+	vim.keymap.set("n", "<" .. arrow .. ">", function()
+		vim.notify("Use " .. key .. " to move!!")
+	end)
+end
 
 -- Center screen when jumping
 vim.keymap.set("n", "n", "nzzzv", { desc = "Next search result (centered)" })
