@@ -105,7 +105,6 @@ in
         plugin = continuum;
         extraConfig = ''
           set -g @continuum-restore 'on'
-          set -g @continuum-boot 'on'
           set -g @continuum-save-interval '10'
         '';
       }
@@ -240,7 +239,6 @@ in
     '';
 
   # Symlinked configs -> point at the working tree (live edits, no rebuild)
-  home.file.".wezterm.lua".source = link "dot-wezterm.lua";
   home.file.".local/bin/starship-sf-org".source = link "dot-local/bin/starship-sf-org";
   home.file.".gitignore_global".source = link "dot-gitignore_global";
 
