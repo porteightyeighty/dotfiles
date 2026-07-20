@@ -6,7 +6,7 @@ It's a **hybrid** setup:
 
 - **Native home-manager modules** for simple/standalone tools (`git`, `tmux`).
 - **Symlinked configs** for everything that's edited often (`nvim`, `yazi`,
-  `starship`, `wezterm`, `alacritty`, `zsh`). These are out-of-store symlinks back
+  `ghostty`, `zsh`). These are out-of-store symlinks back
   into this repo, so edits take effect immediately — no rebuild required.
 - CLI tools come from nix (`home.packages`); language runtimes stay on their own
   managers (`nvm`, `rbenv`, `sdkman`); GUI apps stay on Homebrew casks.
@@ -72,8 +72,6 @@ no `hms` needed.
 
 ## Notes
 
-- **Migrating from a stow-managed setup?** Remove the old symlinks first
-  (`stow -D -t ~ .`) so home-manager can take over, then run the first switch above.
 - **GUI apps / casks** are *not* managed here (macOS: Homebrew casks like `ghostty`,
   `raycast`, `hiddenbar`; Linux: your distro's package manager). CLI formulae that
   nix now provides can be uninstalled by whichever account owns Homebrew.
