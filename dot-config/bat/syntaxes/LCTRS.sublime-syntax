@@ -1,0 +1,58 @@
+%YAML 1.2
+---
+# Scopes are chosen to match sharkdp/bat's bundled Rust.sublime-syntax so
+# that the default theme (Monokai Extended) colors LCTRS terms consistently
+# with the Rust they were compiled from:
+#   entity.name.function -> fn definitions   (green)
+#   support.function     -> call sites       (cyan)
+#   variable.parameter    -> fn parameters    (orange, italic)
+#   storage.type          -> primitive types  (cyan, italic)
+#   keyword.operator      -> operators        (pink)
+#   constant.numeric      -> integer literals (purple)
+name: LCTRS
+file_extensions: [lctrs]
+scope: source.lctrs
+
+contexts:
+  main:
+    - include: declaration
+    - include: numbers
+    - include: types
+    - include: operators
+    - include: function-symbol
+    - include: variables
+    - match: '[(),]'
+      scope: punctuation.lctrs
+
+  # `name :: Type -> ... -> result` header line — the definition site.
+  declaration:
+    - match: '^\s*([a-z_][A-Za-z0-9_]*)\s*(?=::)'
+      captures:
+        1: entity.name.function.lctrs
+
+  numbers:
+    - match: '\b\d+\b'
+      scope: constant.numeric.lctrs
+
+  types:
+    - match: '\b(Int|Bool|result)\b'
+      scope: storage.type.lctrs
+
+  operators:
+    - match: '::|->|¬|∧|∨|≤|≥|≠|=|<|>|\+|-|\*|/|%|\|'
+      scope: keyword.operator.lctrs
+
+  function-symbol:
+    # call site: identifier immediately followed by `(`
+    - match: '\b[a-z_][A-Za-z0-9_]*(?=\()'
+      scope: support.function.lctrs
+    # nullary target after `->` with no argument list, e.g. `-> err`.
+    # excludes `result` so it stays a type everywhere, not just after `::`.
+    - match: '(?<=->)\s*(?!result\b)[a-z_][A-Za-z0-9_]*\b(?!\s*\()'
+      scope: support.function.lctrs
+
+  # everything else lowercase (plain params x, y, a, b and $-prefixed fresh
+  # variables like $div) is a term-rewriting variable.
+  variables:
+    - match: '\$?[a-z_][A-Za-z0-9_]*'
+      scope: variable.parameter.lctrs
