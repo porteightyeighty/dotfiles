@@ -16,6 +16,11 @@ in
   # on every switch. Only `home-manager option` consumes it.
   manual.json.enable = false;
 
+  # The unread-news notice never clears (bare `home-manager news` can't find a
+  # flake config), so it just accumulates. Read it with:
+  #   home-manager news --flake ~/dotfiles#default --impure
+  news.display = "silent";
+
   home.packages = with pkgs; [
     # Shell / UX
     ripgrep
