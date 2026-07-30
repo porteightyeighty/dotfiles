@@ -110,7 +110,13 @@ in
     plugins = with pkgs.tmuxPlugins; [
       sensible
       vim-tmux-navigator
-      resurrect
+      {
+        plugin = resurrect;
+        # nvim is in resurrect's default list; these are additive.
+        extraConfig = ''
+          set -g @resurrect-processes 'lazygit yazi'
+        '';
+      }
       {
         plugin = continuum;
         extraConfig = ''
