@@ -133,6 +133,16 @@ in
     '';
   };
 
+  # Headless tmux server at login so continuum restores. Replaces
+  # @continuum-boot, which opens Terminal.app and leaves it open.
+  launchd.agents.tmux-restore = {
+    enable = true;
+    config = {
+      ProgramArguments = [ "${config.programs.tmux.package}/bin/tmux" "start-server" ];
+      RunAtLoad = true;
+    };
+  };
+
   # Native module: starship. home-manager renders these settings to
   # ~/.config/starship.toml. `\$` escapes a literal `$` for nix; `\${count}`
   # passes a literal `${count}` through to starship's own templating.
