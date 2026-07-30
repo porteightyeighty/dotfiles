@@ -12,9 +12,9 @@ in
 
   programs.home-manager.enable = true;
 
-  # Skips docs.options.json, whose build warns about an uncontexted store path
-  # on every switch. Only `home-manager option` consumes it.
-  manual.json.enable = false;
+  # The options docs build (nixosOptionsDoc) warns about an uncontexted store
+  # path on every switch. Cost: no `man home-configuration.nix`.
+  manual.manpages.enable = false;
 
   # The unread-news notice never clears (bare `home-manager news` can't find a
   # flake config), so it just accumulates. Read it with:
