@@ -12,6 +12,10 @@ in
 
   programs.home-manager.enable = true;
 
+  # Skips docs.options.json, whose build warns about an uncontexted store path
+  # on every switch. Only `home-manager option` consumes it.
+  manual.json.enable = false;
+
   home.packages = with pkgs; [
     # Shell / UX
     ripgrep
