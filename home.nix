@@ -37,6 +37,7 @@ in
     cacert
     bat
     jless
+    btop
 
     # Git / dev
     lazygit
