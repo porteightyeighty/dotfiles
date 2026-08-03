@@ -124,12 +124,29 @@ in
           set -g @continuum-save-interval '10'
         '';
       }
+      {
+        plugin = dracula;
+        extraConfig = ''
+          set -g @dracula-show-powerline true
+          set -g @dracula-plugins "battery weather"
+          set -g @dracula-show-fahrenheit false
+        '';
+      }
     ];
     # Required for image.nvim's kitty graphics protocol to pass through tmux
     # to Ghostty (inline Jupyter/molten plots).
     extraConfig = ''
       set -gq allow-passthrough on
       set -g visual-activity off
+      # Active pane marked by a title bar tmux draws itself, so apps that paint
+      # their own background (lazygit, delta) can't wash the highlight out.
+      # Colours are Dracula's, matching the Ghostty theme.
+      set -g pane-border-lines heavy
+      setw -g pane-border-indicators off
+      set -g pane-border-status top
+      set -g pane-border-format '#[align=left] #P '
+      set -g pane-border-style 'fg=colour61'
+      set -g pane-active-border-style 'fg=black,bg=colour84,bold'
     '';
   };
 
