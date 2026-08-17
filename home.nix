@@ -110,6 +110,7 @@ in
     plugins = with pkgs.tmuxPlugins; [
       sensible
       vim-tmux-navigator
+      extrakto
       {
         plugin = resurrect;
         # nvim is in resurrect's default list; these are additive.
@@ -138,6 +139,7 @@ in
     extraConfig = ''
       set -gq allow-passthrough on
       set -g visual-activity off
+      set -g mode-keys vi
       # Active pane marked by a title bar tmux draws itself, so apps that paint
       # their own background (lazygit, delta) can't wash the highlight out.
       # Colours are Dracula's, matching the Ghostty theme.
