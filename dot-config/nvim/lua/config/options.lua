@@ -7,7 +7,7 @@ vim.g.maplocalleader = " "
 
 -- basic settings
 vim.opt.number = true
-vim.opt.relativenumber = false
+vim.opt.relativenumber = true
 vim.opt.cursorline = true
 vim.opt.breakindent = true -- when wrapping text, continue at the same indent level
 vim.opt.wrap = true
