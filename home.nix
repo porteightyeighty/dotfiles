@@ -47,6 +47,9 @@ in
     tree-sitter
     python3
 
+    nodejs_24
+    prettier
+
     # Rust toolchain (stable, from nixpkgs). rust-analyzer is installed via
     # Mason; RUST_SRC_PATH below points it at the std library source.
     rustc
@@ -71,6 +74,8 @@ in
   # rust-analyzer (installed via Mason) needs the std library source to provide
   # completion/hover for std. nixpkgs ships it as a separate path.
   home.sessionVariables.RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+
+  home.sessionPath = [ "${config.home.homeDirectory}/.npm-global/bin" ];
 
   # nix's OpenSSL curl/git ignore the macOS keychain, so they reject TLS-
   # intercepting AV/proxies (e.g. Bitdefender) whose CA only lives there.
@@ -250,6 +255,7 @@ in
   # effect immediately without a rebuild).
   programs.zsh = {
     enable = true;
+    enableCompletion = false;
     initContent = "source ${dotfiles}/dot-zshrc";
   };
 
@@ -286,6 +292,7 @@ in
   # Symlinked configs -> point at the working tree (live edits, no rebuild)
   home.file.".local/bin/starship-sf-org".source = link "dot-local/bin/starship-sf-org";
   home.file.".gitignore_global".source = link "dot-gitignore_global";
+  home.file.".npmrc".source = link "dot-npmrc";
 
   xdg.configFile."nvim".source = link "dot-config/nvim";
   xdg.configFile."ghostty".source = link "dot-config/ghostty";

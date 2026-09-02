@@ -45,15 +45,5 @@ return { -- Autoformat
 			-- You can use 'stop_after_first' to run the first available formatter from the list
 			-- javascript = { "prettierd", "prettier", stop_after_first = true },
 		},
-		formatters = {
-			prettier = {
-				prepend_args = function(_, ctx)
-					if vim.bo[ctx.buf].filetype == "apex" then
-						return { "--plugin", "prettier-plugin-apex" }
-					end
-					return {}
-				end,
-			},
-		},
 	},
 }

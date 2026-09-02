@@ -12,11 +12,11 @@ source "${ZINIT_HOME}/zinit.zsh"
 
 # plugins
 
-zinit light lukechilds/zsh-nvm
-
 # zsh-completions must be sourced before compinit so its definitions land on $fpath
 zinit light zsh-users/zsh-completions
 
+SF_AC_ZSH_FUNCTIONS="$HOME/Library/Caches/sf/autocomplete/functions/zsh"
+[[ -d "$SF_AC_ZSH_FUNCTIONS" ]] && fpath=("$SF_AC_ZSH_FUNCTIONS" $fpath)
 # Initialize the completion system. This is what powers `tmux <Tab>` -> kill-session, ls, ...
 autoload -Uz compinit && compinit
 
@@ -144,15 +144,12 @@ export PATH="$HOME/.nix-profile/bin:$HOME/.local/bin:$PATH"
 
 eval "$(fzf --zsh)"
 
-eval "$(starship init zsh)"
 
 # SDKMAN owns PATH, zoxide owns `cd`; they don't conflict, but zoxide must be last.
 export SDKMAN_DIR="$HOME/.sdkman"
 [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
 
 eval "$(zoxide init --cmd cd zsh)"
-
-SF_AC_ZSH_SETUP_PATH="$HOME/Library/Caches/sf/autocomplete/zsh_setup" && test -f $SF_AC_ZSH_SETUP_PATH && source $SF_AC_ZSH_SETUP_PATH; # sf autocomplete setup
 
 autoload -Uz add-zsh-hook
 add-zsh-hook chpwd _auto_venv
