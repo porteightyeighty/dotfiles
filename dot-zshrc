@@ -66,6 +66,15 @@ setopt AUTO_CD               # Typing a bare directory name (e.g. `dotfiles`) cd
 export EDITOR=nvim
 export VISUAL=nvim
 
+# hm-session-vars.sh has a guard that blocks re-export in child login shells
+# (guard variable is inherited). Re-export here so every zsh has the bundle.
+_ca_bundle="${XDG_DATA_HOME:-$HOME/.local/share}/ca-certificates/bundle.crt"
+if [[ -f "$_ca_bundle" ]]; then
+  export SSL_CERT_FILE="$_ca_bundle"
+  export NIX_SSL_CERT_FILE="$_ca_bundle"
+fi
+unset _ca_bundle
+
 # Aliases
 
 alias ls='ls --color'
