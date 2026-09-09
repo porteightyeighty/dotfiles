@@ -50,6 +50,10 @@ in
     nodejs_24
     prettier
 
+    # Zig version manager. zvm itself is nix-managed; the Zig toolchains it
+    # installs land in ~/.zvm (see sessionPath below).
+    zvm
+
     # Rust toolchain (stable, from nixpkgs). rust-analyzer is installed via
     # Mason; RUST_SRC_PATH below points it at the std library source.
     rustc
@@ -75,7 +79,10 @@ in
   # completion/hover for std. nixpkgs ships it as a separate path.
   home.sessionVariables.RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
 
-  home.sessionPath = [ "${config.home.homeDirectory}/.npm-global/bin" ];
+  home.sessionPath = [
+    "${config.home.homeDirectory}/.npm-global/bin"
+    "${config.home.homeDirectory}/.zvm/bin" # zvm's active zig toolchain
+  ];
 
   # nix's OpenSSL curl/git ignore the macOS keychain, so they reject TLS-
   # intercepting AV/proxies (e.g. Bitdefender) whose CA only lives there.
