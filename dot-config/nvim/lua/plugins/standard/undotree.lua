@@ -1,9 +1,13 @@
 return {
 	"jiaoshijie/undotree",
-	dependencies = { "MunifTanjim/nui.nvim" },
-	cmd = "UndotreeToggle",
 	keys = {
-		{ "<leader>u", "<cmd>UndotreeToggle<cr>", desc = "Toggle Undotree" },
+		{
+			"<leader>u",
+			function()
+				require("undotree").toggle()
+			end,
+			desc = "Toggle Undotree",
+		},
 	},
 	opts = {},
 }
