@@ -70,6 +70,51 @@ hms   # = home-manager switch --flake ~/dotfiles#default --impure
 Symlinked configs (nvim, yazi, zsh, …) are live — just edit the files in this repo,
 no `hms` needed.
 
+## Hyprland (Linux)
+
+The desktop is Hyprland, config symlinked out-of-store from this repo so edits
+in the working tree take effect with `hyprctl reload` — no rebuild.
+
+`dot-config/hypr/hyprland.lua` is **Hyprland's own shipped default config**,
+verbatim except for the three program variables in the `MY PROGRAMS` section
+(ghostty / yazi / fuzzel instead of kitty / dolphin / hyprlauncher). Diff it
+against the stock file any time to see exactly what has been customised:
+
+```bash
+diff "$(dirname "$(readlink -f "$(command -v Hyprland)")")/../share/hypr/hyprland.lua" \
+     ~/dotfiles/dot-config/hypr/hyprland.lua
+```
+
+Everything beyond that — bar, notifications, lock screen, wallpaper,
+screenshots, clipboard history, theming — is deliberately absent. Add each
+when you actually want it: a line in `home.packages` and a few in the config.
+
+**Lua, not `hyprland.conf`.** As of 0.56 Hyprland looks for `hyprland.lua`
+first and only falls back to the legacy hyprlang `.conf` parser; the legacy
+default generator is now a stub that tells you not to use it. The Lua config
+also ships LuaLS type definitions at `share/hypr/stubs/hl.meta.lua`, so nvim
+can complete and typecheck the config.
+
+**Where each piece comes from:**
+
+- **Compositor — nix.** Fedora dropped the package after F42.
+- **System layer — `dnf`,** via `scripts/fedora-bootstrap.sh`: four packages,
+  the GDM session entry, and the `/run/opengl-driver` glue that lets
+  nix-built GL apps find the host Mesa driver (home-manager generates the
+  setup script; this is the non-NixOS GPU problem `nixGL` otherwise solves,
+  done once system-wide rather than per-command).
+
+**Setup on a new Fedora machine:**
+
+```bash
+home-manager switch --flake ~/dotfiles#default --impure   # first, generates the GPU setup script
+./scripts/fedora-bootstrap.sh                             # then the system layer (sudo)
+```
+
+Then log out and pick Hyprland from the gear menu on the GDM login screen.
+To try it without logging out of GNOME, switch to a free TTY (`ctrl+alt+F3`)
+and run `~/.local/bin/hyprland-session`.
+
 ## Notes
 
 - **GUI apps / casks** are *not* managed here (macOS: Homebrew casks like `ghostty`,

@@ -73,6 +73,21 @@ in
 
     # Fonts
     nerd-fonts.monaspace
+  ]
+  # ── Hyprland desktop (Linux only) ─────────────────────────────────────────
+  # Fedora retired the `hyprland` compositor package after F42 and the
+  # solopasha COPR only builds for rawhide, so nixpkgs is the source here.
+  #
+  # Deliberately minimal: the compositor plus only what the stock config's
+  # default keybinds actually invoke. A bar, notifications, a lock screen,
+  # screenshots and a clipboard manager are all one line each — add them when
+  # you want them rather than inheriting someone else's desktop.
+  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    hyprland
+    fuzzel         # $menu — SUPER+R
+    brightnessctl  # XF86MonBrightness binds
+    playerctl      # XF86Audio{Next,Prev,Play} binds
+    # wpctl (volume binds) comes from Fedora's wireplumber, not nix.
   ];
 
   # rust-analyzer (installed via Mason) needs the std library source to provide
@@ -330,12 +345,42 @@ in
       fi
     '';
 
+  # Non-NixOS Linux: put the nix profile's share/ ahead of the system dirs in
+  # XDG_DATA_DIRS. Without this the desktop entries and D-Bus service files for
+  # nix-installed apps (notably the portal below) are invisible to the session.
+  targets.genericLinux.enable = lib.mkIf pkgs.stdenv.hostPlatform.isLinux true;
+
+  # Generate a fontconfig that includes nix-installed fonts (nerd-fonts.monaspace),
+  # so GUI apps can resolve them by name. Nothing needs it yet — it matters as
+  # soon as a bar / launcher / lock screen is added.
+  fonts.fontconfig.enable = true;
+
+  # Portals: screenshare, file pickers, xdg-open. Taken from nix rather than
+  # Fedora so the hyprland backend matches the compositor version — Fedora's
+  # xdg-desktop-portal-hyprland is still built against the 0.4x series.
+  xdg.portal = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    enable = true;
+    extraPortals = with pkgs; [
+      xdg-desktop-portal-hyprland
+      xdg-desktop-portal-gtk
+    ];
+    config.hyprland.default = [ "hyprland" "gtk" ];
+    xdgOpenUsePortal = true;
+  };
+
   # Symlinked configs -> point at the working tree (live edits, no rebuild)
   home.file.".local/bin/starship-sf-org".source = link "dot-local/bin/starship-sf-org";
+  home.file.".local/bin/hyprland-session" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = link "dot-local/bin/hyprland-session";
+  };
   home.file.".gitignore_global".source = link "dot-gitignore_global";
   home.file.".npmrc".source = link "dot-npmrc";
 
   xdg.configFile."nvim".source = link "dot-config/nvim";
   xdg.configFile."ghostty".source = link "dot-config/ghostty";
   xdg.configFile."yazi".source = link "dot-config/yazi";
+
+  xdg.configFile."hypr" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = link "dot-config/hypr";
+  };
 }
