@@ -88,6 +88,8 @@ in
     brightnessctl  # XF86MonBrightness binds
     playerctl      # XF86Audio{Next,Prev,Play} binds
     # wpctl (volume binds) comes from Fedora's wireplumber, not nix.
+
+    waybar         # status bar, autostarted from hyprland.lua
   ];
 
   # rust-analyzer (installed via Mason) needs the std library source to provide
@@ -382,5 +384,8 @@ in
 
   xdg.configFile."hypr" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-config/hypr";
+  };
+  xdg.configFile."waybar" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = link "dot-config/waybar";
   };
 }
