@@ -90,6 +90,8 @@ in
     # wpctl (volume binds) comes from Fedora's wireplumber, not nix.
 
     waybar         # status bar, autostarted from hyprland.lua
+    mako           # notification daemon, D-Bus activated
+    libnotify      # notify-send, for testing mako
   ];
 
   # rust-analyzer (installed via Mason) needs the std library source to provide
@@ -387,5 +389,8 @@ in
   };
   xdg.configFile."waybar" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-config/waybar";
+  };
+  xdg.configFile."mako" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = link "dot-config/mako";
   };
 }

@@ -1,0 +1,28 @@
+# Mako. Symlinked out-of-store from ~/dotfiles — edits take effect on
+# `makoctl reload`, no `hms` needed.
+#
+# Keys: https://man.archlinux.org/man/mako.5
+
+font=MonaspiceAr Nerd Font 11
+background-color=#18181cee
+text-color=#d8d8d8
+border-color=#7aa2f7
+border-size=1
+border-radius=4
+padding=12
+margin=10
+width=360
+
+anchor=top-right
+default-timeout=6000
+# Notifications marked urgent by the sender shouldn't vanish on their own.
+ignore-timeout=0
+# Collapse repeats from the same app into one stack rather than a wall.
+group-by=app-name
+
+[urgency=low]
+border-color=#4a4a50
+
+[urgency=critical]
+border-color=#f7768e
+default-timeout=0
