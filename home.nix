@@ -166,11 +166,24 @@ in
 
   # Headless tmux server at login so continuum restores. Replaces
   # @continuum-boot, which opens Terminal.app and leaves it open.
-  launchd.agents.tmux-restore = {
+  launchd.agents.tmux-restore = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     enable = true;
     config = {
       ProgramArguments = [ "${config.programs.tmux.package}/bin/tmux" "start-server" ];
       RunAtLoad = true;
+    };
+  };
+
+  # Linux equivalent of the launchd agent above: headless tmux server at login
+  # so continuum restores without opening a terminal.
+  systemd.user.services.tmux-restore = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    Unit.Description = "Headless tmux server (continuum restore)";
+    Install.WantedBy = [ "default.target" ];
+    Service = {
+      Type = "forking";
+      ExecStart = "${config.programs.tmux.package}/bin/tmux start-server";
+      ExecStop = "${config.programs.tmux.package}/bin/tmux kill-server";
+      RemainAfterExit = true;
     };
   };
 
