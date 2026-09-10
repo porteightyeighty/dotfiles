@@ -1,5 +1,5 @@
 // Waybar. Symlinked out-of-store from ~/dotfiles, so edits here take effect on
-// the next reload — no `hms` needed. Reload with: killall -SIGUSR2 waybar
+// the next reload — no `hms` needed. Reload with: kill -SIGUSR2 $(pgrep -f '^waybar$')
 {
   "layer": "top",
   "position": "top",
@@ -27,7 +27,7 @@
 
   "backlight": {
     "format": "{icon} {percent}%",
-    "format-icons": ["", "", "", "", "", "", "", "", ""],
+    "format-icons": ["󰃚", "󰃛", "󰃜", "󰃝", "󰃞", "󰃟", "󰃠"],
     "on-scroll-up": "brightnessctl -e4 -n2 set 5%+",
     "on-scroll-down": "brightnessctl -e4 -n2 set 5%-"
   },
@@ -35,23 +35,23 @@
   "pulseaudio": {
     // Reads from PipeWire via its pulse shim — no PulseAudio needed.
     "format": "{icon} {volume}%",
-    "format-muted": " muted",
-    "format-icons": ["", "", ""],
+    "format-muted": "󰝟 muted",
+    "format-icons": ["", "", ""],
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
   },
 
   "network": {
-    "format-wifi": "  {essid}",
-    "format-ethernet": "  wired",
-    "format-disconnected": "  offline",
+    "format-wifi": "  {essid}",
+    "format-ethernet": "󰈀  wired",
+    "format-disconnected": "󰖪  offline",
     "tooltip-format": "{ifname}: {ipaddr}"
   },
 
   "battery": {
     "states": { "warning": 30, "critical": 15 },
     "format": "{icon} {capacity}%",
-    "format-charging": " {capacity}%",
-    "format-icons": ["", "", "", "", ""],
+    "format-charging": " {capacity}%",
+    "format-icons": ["", "", "", "", ""],
     "tooltip-format": "{timeTo}"
   },
 
