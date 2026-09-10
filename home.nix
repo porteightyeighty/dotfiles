@@ -266,22 +266,43 @@ in
     initContent = "source ${dotfiles}/dot-zshrc";
   };
 
-  # Make the nix-installed zsh the login shell. Standalone home-manager can't
-  # manage /etc/passwd declaratively, so this activation script does it at
-  # switch time: allowlist the binary in /etc/shells (needs sudo) then chsh.
-  # Fully idempotent — a no-op once the login shell already matches.
+  # Login shell. Standalone home-manager can't manage /etc/passwd declaratively,
+  # so this activation script does it at switch time: allowlist the binary in
+  # /etc/shells (needs sudo) then chsh. Fully idempotent — a no-op once the login
+  # shell already matches.
+  #
+  # On Linux it prefers a zsh the OS already ships, falling back to the nix one
+  # only when there isn't one.
+  #
+  # Why not just always use the nix zsh: on SELinux distros (Fedora) /usr/bin/login
+  # runs in the local_login_t domain, which may only exec files labelled
+  # shell_exec_t. Everything under /nix/store is default_t, so a nix-store login
+  # shell makes every TTY login bounce — the password is accepted, then the exec
+  # is denied and the session closes in the same second. Graphical logins run
+  # unconfined and are unaffected, which is why this stays invisible until the
+  # first ctrl+alt+F3.
+  #
+  # Nothing is lost by using the system binary: home-manager still owns
+  # .zshrc/.zshenv and sources every plugin out of the store, so the environment
+  # is identical either way.
   home.activation.setDefaultShell =
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      ZSH="${config.programs.zsh.package}/bin/zsh"
       # Home Manager's activation PATH holds only nix store paths (coreutils etc.),
       # not /usr/bin — so reference system tools by absolute path and parse dscl's
       # output with the shell instead of awk.
       if [ "$(uname)" = "Darwin" ]; then
+        # macOS has no SELinux and ships an ancient /bin/zsh, so keep the nix one.
+        ZSH="${config.programs.zsh.package}/bin/zsh"
         CURRENT="$(/usr/bin/dscl . -read "/Users/$USER" UserShell 2>/dev/null)"
         CURRENT="''${CURRENT#UserShell: }"
         chsh=/usr/bin/chsh
         sudo=/usr/bin/sudo
       else
+        ZSH=""
+        for candidate in /usr/bin/zsh /bin/zsh; do
+          [ -x "$candidate" ] && { ZSH="$candidate"; break; }
+        done
+        [ -n "$ZSH" ] || ZSH="${config.programs.zsh.package}/bin/zsh"
         CURRENT="$(getent passwd "$USER" 2>/dev/null | cut -d: -f7)"
         chsh=chsh
         sudo=sudo
