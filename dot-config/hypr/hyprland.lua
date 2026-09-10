@@ -45,13 +45,26 @@ local menu        = "fuzzel"
 
 -- Autostart necessary processes (like notifications daemons, status bars, etc.)
 --
--- These run on every compositor start. Both handle being started twice
--- gracefully (waybar exits if another instance holds the layer-shell surface;
--- mako exits if another already owns the D-Bus name), so a stray restart is
--- harmless rather than a duplicate bar.
+-- These run on every compositor start. All four handle being started twice
+-- gracefully — waybar exits if another instance holds the layer-shell surface,
+-- mako and the two tray apps exit if another already owns their D-Bus name —
+-- so a stray restart is harmless rather than a duplicate.
+--
+-- 1Password and Mullvad live in ~/.config/autostart as XDG .desktop entries,
+-- which GNOME honours and bare Hyprland does not — there is no XDG autostart
+-- implementation here, so they have to be listed explicitly. Both want the
+-- system tray, which waybar provides, so they start after it.
+--
+-- 1Password matters beyond convenience: git commits are SSH-signed through
+-- its agent socket, so without it running every commit fails to sign.
+-- Mullvad's actual VPN connection comes from mullvad-daemon, a system service
+-- that runs regardless — this is only the tray GUI.
 hl.on("hyprland.start", function ()
   hl.exec_cmd("waybar")
   hl.exec_cmd("mako")
+  hl.exec_cmd("/opt/1Password/1password --silent")
+  -- Quoted: exec_cmd goes through a shell and the path contains a space.
+  hl.exec_cmd("'/opt/Mullvad VPN/mullvad-vpn'")
 end)
 
 
@@ -234,7 +247,7 @@ hl.config({
         sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
 
         touchpad = {
-            natural_scroll = false,
+            natural_scroll = true,
         },
     },
 })
