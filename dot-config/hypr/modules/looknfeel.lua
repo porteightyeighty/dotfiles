@@ -2,6 +2,25 @@
 ---- LOOK AND FEEL ----
 -----------------------
 
+-- Colours come from the active theme; theme-set repoints the symlink. Absent is
+-- the pre-theme-set bootstrap case and falls back quietly; present-but-broken
+-- is a typo in a theme and must still surface in `hyprctl configerrors`.
+local theme
+local theme_path = os.getenv("HOME") .. "/.config/theme/current/palette.lua"
+local handle = io.open(theme_path)
+if handle then
+    handle:close()
+    theme = dofile(theme_path)
+else
+    theme = { accent = "#c4a7e7", accent_alt = "#9ccfd8", line = "#403d52" }
+end
+
+-- Hyprland's rgba() wants 8 hex digits and no leading '#'. The parens keep
+-- gsub's second return value out of the concat.
+local function rgba(hex, alpha)
+    return "rgba(" .. (hex:gsub("#", "")) .. alpha .. ")"
+end
+
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
     general = {
@@ -11,8 +30,8 @@ hl.config({
         border_size = 2,
 
         col = {
-            active_border   = { colors = {"rgba(7aa2f7ee)", "rgba(bb9af7ee)"}, angle = 45 },
-            inactive_border = "rgba(2a2a32aa)",
+            active_border   = { colors = { rgba(theme.accent, "ee"), rgba(theme.accent_alt, "ee") }, angle = 45 },
+            inactive_border = rgba(theme.line, "aa"),
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps

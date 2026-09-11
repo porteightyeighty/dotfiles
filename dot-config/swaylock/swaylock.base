@@ -1,4 +1,6 @@
-# Lock screen. Read automatically from ~/.config/swaylock/config.
+# Lock screen. swaylock has no include directive, so theme-set concatenates
+# this file with the active theme's swaylock.conf into ~/.config/swaylock/config.
+# Edit this file, not the generated one.
 #
 # Fedora's swaylock, not nix's (setuid PAM helper — see fedora-bootstrap.sh),
 # which also means no --clock: that is the swaylock-effects fork.
@@ -12,30 +14,7 @@ indicator-thickness=8
 # The usual reason a correct password is rejected with nothing on screen.
 indicator-caps-lock
 
-# Not pure black — that reads as "screen off".
-color=18181c
-
-# Matches the compositor's active-border gradient in modules/looknfeel.lua.
-ring-color=7aa2f7
-ring-ver-color=9ece6a
-ring-wrong-color=f7768e
-ring-clear-color=e0af68
-
-inside-color=18181ccc
-inside-ver-color=18181ccc
-inside-wrong-color=18181ccc
-inside-clear-color=18181ccc
-
 line-uses-ring
-
-key-hl-color=9ece6a
-bs-hl-color=f7768e
-separator-color=00000000
-
-text-color=d8d8d8
-text-ver-color=9ece6a
-text-wrong-color=f7768e
-text-clear-color=e0af68
 
 font=MonaspiceAr Nerd Font
 font-size=16

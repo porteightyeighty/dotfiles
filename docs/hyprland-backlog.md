@@ -41,28 +41,24 @@ Roughly ordered by payoff.
 
 ## Theming
 
-Partly done. One palette (`#18181c` / `#d8d8d8` with Tokyo Night accents) now
-covers waybar, mako, swaylock, fuzzel, swayosd and the Hyprland border
-gradient, and `gtk.*` in `home.nix` sets adw-gtk3-dark + Papirus + Bibata.
-Ghostty is deliberately left on Dracula+.
+Done, via `theme-set`. Themes live in `dot-config/themes/<name>/` and everything
+reads them through `~/.config/theme/current`, so switching is a symlink repoint
+plus a daemon reload — no rebuild. Covers hypr borders, waybar, mako, swaylock,
+fuzzel, swayosd, btop and the swaybg wallpaper.
 
-What's still open is the structural half. Those colours are hardcoded in six
-hand-synced files. Omarchy renders `default/themed/*.tpl` per theme into
-`~/.config/omarchy/current/theme/`, which every component sources — one switch
-restyles Hyprland, waybar, mako, hyprlock, btop, the terminal and Chromium
-together.
+Still open:
 
-That machinery is overkill here, and the cheap version — one palette file that
-`home.nix` substitutes in at switch time — costs the consumers their
-out-of-store symlinks, which is the property that makes tweaking them
-pleasant. A shared `colors.css` via `@define-color` would cover waybar and
-swayosd without generation, but they are GTK3 and GTK4 respectively, and it
-would still leave mako, swaylock, fuzzel and Lua out.
-
-[stylix](https://github.com/danth/stylix) is the off-the-shelf answer if the
-sync cost ever outweighs live editing: one base16 scheme, or a wallpaper it
-derives a palette from, generating all of the above. Per-target toggles mean it
-could own GTK/cursor/icons/fonts while waybar and mako stay hand-written.
+- **GTK is outside the switch.** `gtk.*` in `home.nix` pins adw-gtk3-dark for
+  every theme. Wiring it into `theme-set` would mean runtime `gsettings` writes
+  that the next `hms` silently reverts. The visible cost is `rose-pine-dawn`:
+  a light bar against dark GTK file dialogs.
+- **Ghostty and nvim are not themed by it**, deliberately. nvim happens to match
+  the default anyway — it is already on `rose-pine-main`, and its `<leader>tt`
+  toggle mirrors `rose-pine` / `rose-pine-dawn`. Ghostty stays on Dracula+.
+- **Adding a theme means writing six files by hand.** Fine for now; if it starts
+  to grate, generate them from one palette table.
+- **No wallpapers ship.** Every theme falls back to its flat `background`
+  colour. Drop an image at `themes/<name>/wallpaper` to change that.
 
 ## Window rules worth revisiting
 
@@ -144,6 +140,7 @@ can't match that, but it does take a config for font, width, colours and
 
 ## Housekeeping, unrelated to Omarchy
 
-- `dot-config/ghostty/config.ghostty` is almost certainly not read — Ghostty
-  expects `~/.config/ghostty/config`, no extension.
+- ~~`config.ghostty` is not read~~ — wrong, checked 2026-09-11. Ghostty 1.3.1's
+  default config path *is* `$XDG_CONFIG_HOME/ghostty/config.ghostty`, and
+  `ghostty +show-config` confirms `theme = Dracula+` is live.
 - `~/.config/alacritty` is a broken symlink into the repo; the target is gone.

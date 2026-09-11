@@ -1,0 +1,16 @@
+/* rose-pine-dawn — GTK3 (waybar) and GTK4 (swayosd) both resolve this. */
+
+@define-color bg #faf4ed;
+@define-color bg-alt #fffaf3;
+@define-color bg-over #f2e9e1;
+@define-color fg #575279;
+@define-color fg-dim #797593;
+@define-color fg-muted #9893a5;
+@define-color accent #907aa9;
+@define-color accent-alt #56949f;
+@define-color ok #56949f;
+@define-color warn #ea9d34;
+@define-color error #b4637a;
+@define-color line #dfdad9;
+@define-color rose #d7827e;
+@define-color pine #286983;

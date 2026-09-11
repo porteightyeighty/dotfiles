@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Switch the desktop theme: repoint ~/.config/theme/current and reload the
+# daemons that read it. Everything else picks colours up through that symlink.
+set -euo pipefail
+
+THEMES="$HOME/.config/themes"
+CURRENT="$HOME/.config/theme/current"
+
+list() {
+  local active=""
+  [ -L "$CURRENT" ] && active=$(basename "$(readlink -f "$CURRENT")")
+  for t in "$THEMES"/*/; do
+    t=$(basename "$t")
+    if [ "$t" = "$active" ]; then echo "* $t"; else echo "  $t"; fi
+  done
+}
+
+if [ $# -eq 0 ]; then
+  list
+  exit 0
+fi
+
+THEME="$1"
+DIR="$THEMES/$THEME"
+
+if [ ! -d "$DIR" ]; then
+  echo "theme-set: no such theme '$THEME'" >&2
+  echo "available:" >&2
+  list >&2
+  exit 1
+fi
+
+# Every consumer reads one of these; a half-built theme would leave the desktop
+# in a mixed state, so check before touching the symlink.
+for f in palette.css palette.lua mako.conf fuzzel.conf swaylock.conf background; do
+  [ -f "$DIR/$f" ] || { echo "theme-set: '$THEME' is missing $f" >&2; exit 1; }
+done
+
+mkdir -p "$(dirname "$CURRENT")"
+ln -sfn "$DIR" "$CURRENT"
+
+# swaylock has no include directive, so its config is the one generated file.
+cat "$HOME/.config/swaylock/swaylock.base" "$DIR/swaylock.conf" \
+  > "$HOME/.config/swaylock/config"
+
+# btop.conf stays unmanaged — btop rewrites it on exit, so we only point it at a
+# themes/ symlink rather than owning the file.
+if [ -f "$DIR/btop.theme" ]; then
+  mkdir -p "$HOME/.config/btop/themes"
+  ln -sfn "$DIR/btop.theme" "$HOME/.config/btop/themes/current.theme"
+  touch "$HOME/.config/btop/btop.conf"
+  if grep -q '^color_theme' "$HOME/.config/btop/btop.conf"; then
+    sed -i 's|^color_theme.*|color_theme = "current"|' "$HOME/.config/btop/btop.conf"
+  else
+    echo 'color_theme = "current"' >> "$HOME/.config/btop/btop.conf"
+  fi
+fi
+
+reload() {
+  # killall/pkill match `comm`, which the nix wrapper makes .waybar-wrapped.
+  pidof waybar >/dev/null && kill -SIGUSR2 $(pidof waybar) 2>/dev/null || true
+  makoctl reload        2>/dev/null || true
+  hyprctl reload        >/dev/null 2>&1 || true
+
+  # Neither of these can reload in place.
+  if pidof swayosd-server >/dev/null; then
+    kill "$(pidof swayosd-server)" 2>/dev/null || true
+    sleep 0.3; setsid swayosd-server >/dev/null 2>&1 &
+  fi
+  if pidof swaybg >/dev/null; then
+    kill "$(pidof swaybg)" 2>/dev/null || true
+    sleep 0.2
+    if [ -f "$CURRENT/wallpaper" ]; then
+      setsid swaybg -m fill -i "$CURRENT/wallpaper" >/dev/null 2>&1 &
+    else
+      setsid swaybg -c "$(cat "$CURRENT/background")" >/dev/null 2>&1 &
+    fi
+  fi
+}
+
+reload
+echo "theme: $THEME"

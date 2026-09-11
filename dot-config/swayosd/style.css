@@ -2,11 +2,12 @@
  * whole look, not an override — ported from upstream data/style/style.scss
  * (flattened; GTK4 CSS has no nesting). swayosd has no reload: restart the
  * server to apply. */
+@import url("../theme/current/palette.css");
 
 window#osd {
   border-radius: 999px;
   border: none;
-  background: rgba(24, 24, 28, 0.92);
+  background: alpha(@bg, 0.92);
 }
 
 #container {
@@ -15,7 +16,7 @@ window#osd {
 
 image,
 label {
-  color: #d8d8d8;
+  color: @fg;
 }
 
 progressbar:disabled,
@@ -36,7 +37,7 @@ segment {
   min-height: inherit;
   border-radius: inherit;
   border: none;
-  background: rgba(122, 162, 247, 0.3);
+  background: alpha(@accent, 0.3);
 }
 
 progress,
@@ -44,7 +45,7 @@ segment.active {
   min-height: inherit;
   border-radius: inherit;
   border: none;
-  background: #7aa2f7;
+  background: @accent;
 }
 
 segment {

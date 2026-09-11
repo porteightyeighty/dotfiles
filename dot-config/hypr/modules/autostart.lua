@@ -31,11 +31,12 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("pidof swayosd-server >/dev/null || swayosd-server")
 
   -- Tested up front: swaybg does not exit on a missing image, it just sits
-  -- there logging, so a `||` fallback would never fire.
+  -- there logging, so a `||` fallback would never fire. Drop an image at
+  -- themes/<name>/wallpaper to use one; otherwise the theme's background.
   hl.exec_cmd("pidof swaybg >/dev/null || " ..
-              "{ W=\"$HOME/Pictures/Wallpapers/current\"; " ..
-              "if [ -f \"$W\" ]; then swaybg -m fill -i \"$W\"; " ..
-              "else swaybg -c '#18181c'; fi; }")
+              "{ T=\"$HOME/.config/theme/current\"; " ..
+              "if [ -f \"$T/wallpaper\" ]; then swaybg -m fill -i \"$T/wallpaper\"; " ..
+              "else swaybg -c \"$(cat \"$T/background\" 2>/dev/null || echo '#191724')\"; fi; }")
 
   -- --indicator picks the StatusNotifierItem backend waybar speaks; the XEmbed
   -- default shows nothing under Wayland.

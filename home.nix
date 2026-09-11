@@ -379,10 +379,24 @@ in
     xdgOpenUsePortal = true;
   };
 
+  # A fresh machine has no ~/.config/theme/current, and mako, fuzzel and waybar
+  # all fail to parse without it. Only fires when absent, so it never fights a
+  # theme chosen with theme-set.
+  home.activation.defaultTheme = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
+    lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      if [ ! -e "$HOME/.config/theme/current" ]; then
+        run "$HOME/.local/bin/theme-set" rose-pine || true
+      fi
+    ''
+  );
+
   # Symlinked configs -> point at the working tree (live edits, no rebuild)
   home.file.".local/bin/starship-sf-org".source = link "dot-local/bin/starship-sf-org";
   home.file.".local/bin/hyprland-session" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-local/bin/hyprland-session";
+  };
+  home.file.".local/bin/theme-set" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = link "dot-local/bin/theme-set";
   };
   home.file.".gitignore_global".source = link "dot-gitignore_global";
   home.file.".npmrc".source = link "dot-npmrc";
@@ -400,8 +414,13 @@ in
   xdg.configFile."mako" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-config/mako";
   };
-  xdg.configFile."swaylock" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-    source = link "dot-config/swaylock";
+  # Only the base file — theme-set writes ~/.config/swaylock/config alongside it,
+  # so this one cannot be a whole-directory symlink into the repo.
+  xdg.configFile."swaylock/swaylock.base" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = link "dot-config/swaylock/swaylock.base";
+  };
+  xdg.configFile."themes" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = link "dot-config/themes";
   };
   xdg.configFile."swayosd" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-config/swayosd";

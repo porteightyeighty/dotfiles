@@ -1,5 +1,10 @@
-/* GTK CSS: no variables, no flexbox. Selectors are widget names (#clock) and
- * classes (.modules-left). Reload with: killall -SIGUSR2 waybar */
+/* GTK CSS: no flexbox. Selectors are widget names (#clock) and classes
+ * (.modules-left). Reload with: killall -SIGUSR2 waybar
+ *
+ * Colours come from the active theme. The path is relative to this file's
+ * location in ~/.config, not to its symlink target in the repo — GTK resolves
+ * @import against the link, which is what makes this work. */
+@import url("../theme/current/palette.css");
 
 * {
   font-family: "MonaspiceAr Nerd Font", sans-serif;
@@ -10,27 +15,27 @@
 }
 
 window#waybar {
-  background: rgba(24, 24, 28, 0.92);
-  color: #d8d8d8;
+  background: alpha(@bg, 0.92);
+  color: @fg;
 }
 
 #workspaces button {
   padding: 0 8px;
-  color: #6a6a70;
+  color: @fg-muted;
   background: transparent;
 }
 
 #workspaces button.active {
-  color: #d8d8d8;
-  box-shadow: inset 0 -2px #7aa2f7;
+  color: @fg;
+  box-shadow: inset 0 -2px @accent;
 }
 
 #workspaces button.urgent {
-  color: #f7768e;
+  color: @error;
 }
 
 #window {
-  color: #9a9aa0;
+  color: @fg-dim;
 }
 
 /* Padding here rather than on `*`, so workspace buttons keep tighter spacing. */
@@ -43,13 +48,13 @@ window#waybar {
 }
 
 #clock {
-  color: #ffffff;
+  color: @fg;
 }
 
 #battery.warning {
-  color: #e0af68;
+  color: @warn;
 }
 
 #battery.critical {
-  color: #f7768e;
+  color: @error;
 }

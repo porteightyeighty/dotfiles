@@ -1,0 +1,16 @@
+/* rose-pine — GTK3 (waybar) and GTK4 (swayosd) both resolve this. */
+
+@define-color bg #191724;
+@define-color bg-alt #1f1d2e;
+@define-color bg-over #26233a;
+@define-color fg #e0def4;
+@define-color fg-dim #908caa;
+@define-color fg-muted #6e6a86;
+@define-color accent #c4a7e7;
+@define-color accent-alt #9ccfd8;
+@define-color ok #9ccfd8;
+@define-color warn #f6c177;
+@define-color error #eb6f92;
+@define-color line #403d52;
+@define-color rose #ebbcba;
+@define-color pine #31748f;

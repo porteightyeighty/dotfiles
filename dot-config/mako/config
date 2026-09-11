@@ -1,9 +1,9 @@
 # Reload with `makoctl reload`. Keys: https://man.archlinux.org/man/mako.5
 
+# Colours (including the per-urgency border overrides) come from the theme.
+include=~/.config/theme/current/mako.conf
+
 font=MonaspiceAr Nerd Font 11
-background-color=#18181cee
-text-color=#d8d8d8
-border-color=#7aa2f7
 border-size=1
 border-radius=4
 padding=12
@@ -15,9 +15,5 @@ default-timeout=6000
 ignore-timeout=0
 group-by=app-name
 
-[urgency=low]
-border-color=#4a4a50
-
 [urgency=critical]
-border-color=#f7768e
 default-timeout=0

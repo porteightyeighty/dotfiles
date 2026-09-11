@@ -1,0 +1,16 @@
+/* tokyo-night — GTK3 (waybar) and GTK4 (swayosd) both resolve this. */
+
+@define-color bg #18181c;
+@define-color bg-alt #1f1f25;
+@define-color bg-over #2a2a32;
+@define-color fg #d8d8d8;
+@define-color fg-dim #9a9aa0;
+@define-color fg-muted #6a6a70;
+@define-color accent #7aa2f7;
+@define-color accent-alt #bb9af7;
+@define-color ok #9ece6a;
+@define-color warn #e0af68;
+@define-color error #f7768e;
+@define-color line #2a2a32;
+@define-color rose #ff9e64;
+@define-color pine #7dcfff;
