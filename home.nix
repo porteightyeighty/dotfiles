@@ -1,8 +1,7 @@
 { pkgs, config, lib, ... }:
 
 let
-  # The dotfiles working tree. Configs are symlinked back here (out-of-store) so
-  # live edits take effect without a home-manager rebuild.
+  # Configs symlink back to the working tree (out-of-store), so edits are live.
   dotfiles = "${config.home.homeDirectory}/dotfiles";
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${path}";
 in
@@ -12,12 +11,12 @@ in
 
   programs.home-manager.enable = true;
 
-  # The options docs build (nixosOptionsDoc) warns about an uncontexted store
-  # path on every switch. Cost: no `man home-configuration.nix`.
+  # nixosOptionsDoc warns about an uncontexted store path on every switch.
+  # Cost: no `man home-configuration.nix`.
   manual.manpages.enable = false;
 
   # The unread-news notice never clears (bare `home-manager news` can't find a
-  # flake config), so it just accumulates. Read it with:
+  # flake config). Read it with:
   #   home-manager news --flake ~/dotfiles#default --impure
   news.display = "silent";
 
@@ -50,12 +49,11 @@ in
     nodejs_24
     prettier
 
-    # Zig version manager. zvm itself is nix-managed; the Zig toolchains it
-    # installs land in ~/.zvm (see sessionPath below).
+    # Zig version manager; its toolchains land in ~/.zvm (see sessionPath).
     zvm
 
-    # Rust toolchain (stable, from nixpkgs). rust-analyzer is installed via
-    # Mason; RUST_SRC_PATH below points it at the std library source.
+    # Rust toolchain. rust-analyzer comes from Mason; RUST_SRC_PATH below
+    # points it at the std source.
     rustc
     cargo
     clippy
@@ -75,13 +73,8 @@ in
     nerd-fonts.monaspace
   ]
   # ── Hyprland desktop (Linux only) ─────────────────────────────────────────
-  # Fedora retired the `hyprland` compositor package after F42 and the
-  # solopasha COPR only builds for rawhide, so nixpkgs is the source here.
-  #
-  # Deliberately minimal: the compositor plus only what the config's keybinds
-  # actually invoke. A wallpaper daemon, clipboard history and theming are all
-  # one line each — add them when you want them rather than inheriting someone
-  # else's desktop.
+  # From nixpkgs: Fedora retired the compositor package after F42. Deliberately
+  # minimal — only what the config's keybinds actually invoke.
   ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     hyprland
     fuzzel         # $menu — SUPER+R
@@ -98,14 +91,11 @@ in
     wl-clipboard   # wl-copy, the second half of the screenshot pipe
 
     hypridle       # idle ladder: dim, lock, DPMS off, suspend
-    hyprpolkitagent # privilege prompts — see the autostart note in hyprland.lua
-    # The locker itself (swaylock) is a dnf package, not a nix one — pam_unix
-    # needs the setuid-root unix_chkpwd helper and the store cannot carry
-    # setuid. See scripts/fedora-bootstrap.sh.
+    hyprpolkitagent # privilege prompts, autostarted from hyprland.lua
+    # swaylock comes from dnf, not nix — setuid PAM helper. See
+    # scripts/fedora-bootstrap.sh.
   ];
 
-  # rust-analyzer (installed via Mason) needs the std library source to provide
-  # completion/hover for std. nixpkgs ships it as a separate path.
   home.sessionVariables.RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
 
   home.sessionPath = [
@@ -135,16 +125,14 @@ in
       fi
     '';
 
-  # Native module: git. Identity is deliberately kept OUT of the repo: each
-  # account supplies its own untracked ~/.config/git/config.local with a [user]
-  # block. Everything shared (excludes, etc.) lives here.
+  # Identity is kept out of the repo — each account supplies its own untracked
+  # ~/.config/git/config.local with a [user] block.
   programs.git = {
     enable = true;
     settings.core.excludesFile = "${config.home.homeDirectory}/.gitignore_global";
     includes = [ { path = "${config.home.homeDirectory}/.config/git/config.local"; } ];
   };
 
-  # Native module: tmux (replaces tpm + dot-tmux.conf)
   programs.tmux = {
     enable = true;
     prefix = "C-b";
@@ -175,16 +163,14 @@ in
         '';
       }
     ];
-    # Required for image.nvim's kitty graphics protocol to pass through tmux
-    # to Ghostty (inline Jupyter/molten plots).
+    # allow-passthrough: image.nvim's kitty graphics protocol through to Ghostty.
     extraConfig = ''
       set -gq allow-passthrough on
       set -g renumber-windows on
       set -g visual-activity off
       set -g mode-keys vi
-      # Active pane marked by a title bar tmux draws itself, so apps that paint
-      # their own background (lazygit, delta) can't wash the highlight out.
-      # Colours are Dracula's, matching the Ghostty theme.
+      # Active pane marked by a tmux-drawn title bar, so apps painting their own
+      # background (lazygit, delta) can't wash the highlight out.
       set -g pane-border-lines heavy
       setw -g pane-border-indicators off
       set -g pane-border-status top
@@ -217,9 +203,8 @@ in
     };
   };
 
-  # Native module: starship. home-manager renders these settings to
-  # ~/.config/starship.toml. `\$` escapes a literal `$` for nix; `\${count}`
-  # passes a literal `${count}` through to starship's own templating.
+  # `\$` escapes a literal `$` for nix; `\${count}` passes `${count}` through
+  # to starship's templating.
   programs.starship = {
     enable = true;
     settings = {
@@ -252,10 +237,8 @@ in
         diverged = "⇡\${ahead_count}⇣\${behind_count}";
       };
 
-      # Warn when this isn't a top-level shell (nix shell, manual subshells, …).
-      # `nix shell` spawns a child shell so SHLVL increments; it sets no marker
-      # env var, so SHLVL is the honest signal. threshold is "show at this depth
-      # or deeper" — tune to (baseline SHLVL of a normal terminal + 1).
+      # Warn when this isn't a top-level shell (nix shell, subshells). threshold
+      # is "show at this depth or deeper": normal terminal SHLVL + 1.
       shlvl = {
         disabled = false;
         threshold = 2;
@@ -299,40 +282,24 @@ in
     };
   };
 
-  # Native module: zsh. home-manager installs zsh from nixpkgs and generates
-  # ~/.zshrc; we keep the live-edit workflow by having that generated file
-  # `source` the working-tree dot-zshrc (read at shell startup, so edits take
-  # effect immediately without a rebuild).
+  # The generated ~/.zshrc sources the working-tree dot-zshrc, so edits are live.
   programs.zsh = {
     enable = true;
     enableCompletion = false;
     initContent = "source ${dotfiles}/dot-zshrc";
   };
 
-  # Login shell. Standalone home-manager can't manage /etc/passwd declaratively,
-  # so this activation script does it at switch time: allowlist the binary in
-  # /etc/shells (needs sudo) then chsh. Fully idempotent — a no-op once the login
-  # shell already matches.
+  # Login shell: standalone home-manager can't manage /etc/passwd, so allowlist
+  # the binary in /etc/shells (sudo) then chsh at switch time. Idempotent.
   #
-  # On Linux it prefers a zsh the OS already ships, falling back to the nix one
-  # only when there isn't one.
-  #
-  # Why not just always use the nix zsh: on SELinux distros (Fedora) /usr/bin/login
-  # runs in the local_login_t domain, which may only exec files labelled
-  # shell_exec_t. Everything under /nix/store is default_t, so a nix-store login
-  # shell makes every TTY login bounce — the password is accepted, then the exec
-  # is denied and the session closes in the same second. Graphical logins run
-  # unconfined and are unaffected, which is why this stays invisible until the
-  # first ctrl+alt+F3.
-  #
-  # Nothing is lost by using the system binary: home-manager still owns
-  # .zshrc/.zshenv and sources every plugin out of the store, so the environment
-  # is identical either way.
+  # Linux prefers a system zsh: under SELinux /usr/bin/login may only exec
+  # shell_exec_t, and /nix/store is default_t, so a store login shell makes every
+  # TTY login bounce. Graphical logins are unconfined, so this hides until the
+  # first ctrl+alt+F3. home-manager still owns .zshrc, so nothing is lost.
   home.activation.setDefaultShell =
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      # Home Manager's activation PATH holds only nix store paths (coreutils etc.),
-      # not /usr/bin — so reference system tools by absolute path and parse dscl's
-      # output with the shell instead of awk.
+      # The activation PATH holds only store paths, so reference system tools
+      # absolutely and parse dscl's output with the shell rather than awk.
       if [ "$(uname)" = "Darwin" ]; then
         # macOS has no SELinux and ships an ancient /bin/zsh, so keep the nix one.
         ZSH="${config.programs.zsh.package}/bin/zsh"
@@ -360,19 +327,15 @@ in
       fi
     '';
 
-  # Non-NixOS Linux: put the nix profile's share/ ahead of the system dirs in
-  # XDG_DATA_DIRS. Without this the desktop entries and D-Bus service files for
-  # nix-installed apps (notably the portal below) are invisible to the session.
+  # Non-NixOS: put the nix profile's share/ ahead of the system XDG_DATA_DIRS,
+  # or desktop entries and D-Bus service files (e.g. the portal) are invisible.
   targets.genericLinux.enable = lib.mkIf pkgs.stdenv.hostPlatform.isLinux true;
 
-  # Generate a fontconfig that includes nix-installed fonts (nerd-fonts.monaspace),
-  # so GUI apps can resolve them by name. Nothing needs it yet — it matters as
-  # soon as a bar / launcher / lock screen is added.
+  # fontconfig covering nix-installed fonts, so GUI apps resolve them by name.
   fonts.fontconfig.enable = true;
 
-  # Portals: screenshare, file pickers, xdg-open. Taken from nix rather than
-  # Fedora so the hyprland backend matches the compositor version — Fedora's
-  # xdg-desktop-portal-hyprland is still built against the 0.4x series.
+  # Portals: screenshare, file pickers, xdg-open. From nix so the hyprland
+  # backend matches the compositor — Fedora's is built against the 0.4x series.
   xdg.portal = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     enable = true;
     extraPortals = with pkgs; [
@@ -404,7 +367,6 @@ in
   xdg.configFile."mako" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-config/mako";
   };
-  # swaylock itself comes from dnf, but its config is ours to manage.
   xdg.configFile."swaylock" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-config/swaylock";
   };

@@ -1,32 +1,20 @@
 #!/usr/bin/env bash
 # The system layer — everything home-manager can't own (root-level packages and
-# the GDM session entry). Idempotent: safe to re-run.
-#
-#   ./scripts/fedora-bootstrap.sh
-#
-# Everything above this layer lives in home.nix. Keeping the imperative part
-# small, listed, and version-controlled is the deliberate tradeoff of running
-# home-manager on Fedora instead of NixOS.
+# the GDM session entry). Idempotent: safe to re-run. Everything above this
+# layer lives in home.nix.
 set -euo pipefail
 
 # ── System packages ───────────────────────────────────────────────────────
-# pipewire, wireplumber (provides wpctl, used by the stock volume binds) and
-# xdg-user-dirs ship with a Fedora Workstation install, so this is a no-op
-# there — it's here for a minimal/netinstall base.
+# A no-op on Fedora Workstation, which ships all of these; here for a minimal
+# base. wireplumber provides wpctl, used by the volume binds.
 #
-# swaylock is the one desktop package that CANNOT come from nix, and the reason
-# is worth keeping here so nobody "tidies" it into home.packages: PAM's
-# pam_unix verifies passwords by shelling out to unix_chkpwd, which has to be
-# setuid root to read /etc/shadow. The nix store cannot carry a setuid bit, so
-# a nix-built locker — hyprlock included — rejects every correct password. The
-# dnf build links Fedora's libpam and its setuid helper, and ships
-# /etc/pam.d/swaylock, so it needs no further PAM setup. hypridle drives it;
-# that half is a normal nix package in home.nix.
+# swaylock is the one desktop package that CANNOT come from nix, so don't tidy
+# it into home.packages: pam_unix verifies passwords via unix_chkpwd, which must
+# be setuid root, and the store cannot carry setuid. The dnf build links
+# Fedora's libpam and ships /etc/pam.d/swaylock, so it needs no PAM setup.
 #
-# The polkit agent is NOT here — it is hyprpolkitagent from nixpkgs, autostarted
-# from hyprland.lua. Fedora retired `polkit-gnome` in F43, same as it retired
-# `hyprland`, and `mate-polkit` would be the dnf alternative if the nix one ever
-# stops working.
+# The polkit agent is not here — hyprpolkitagent from nixpkgs, autostarted from
+# hyprland.lua. mate-polkit is the dnf fallback if that ever breaks.
 SYSTEM_PKGS=(
   pipewire
   wireplumber
@@ -38,14 +26,10 @@ echo "==> Installing system packages"
 sudo dnf install -y "${SYSTEM_PKGS[@]}"
 
 # ── GPU drivers for nix packages ──────────────────────────────────────────
-# nixpkgs' Mesa looks for the DRI driver in /run/opengl-driver, which doesn't
-# exist on a normal FHS distro — so nix-built GL apps (the compositor included)
-# find no driver and fall back to software rendering or fail outright.
-# home-manager ships the fix: a tmpfiles.d rule that points /run/opengl-driver
-# at the host's Mesa. This is the non-NixOS GPU glue that `nixGL` otherwise
-# provides, except it's set up once system-wide instead of wrapping each
-# command. On a proprietary NVIDIA driver you'd need version-matched nixGL
-# instead; on Mesa the host driver is ABI-compatible and this is enough.
+# nixpkgs' Mesa looks for the DRI driver in /run/opengl-driver, which no FHS
+# distro has, so nix-built GL apps fall back to software rendering. Point it at
+# the host Mesa with home-manager's tmpfiles.d rule — the nixGL problem, solved
+# once system-wide. (Proprietary NVIDIA would need version-matched nixGL.)
 #
 # The store path is generation-specific, so resolve it from the live profile.
 GPU_SETUP=$(grep -o '/nix/store/[a-z0-9]*-non-nixos-gpu/bin/non-nixos-gpu-setup' \
@@ -62,9 +46,8 @@ else
 fi
 
 # ── GDM session entry ─────────────────────────────────────────────────────
-# GDM runs as its own user and only reads system data dirs, so this cannot be
-# a ~/.local/share file. It points at the wrapper in dot-local/bin, which
-# sources the home-manager environment before exec'ing the compositor.
+# GDM only reads system data dirs, so this can't live in ~/.local/share. It
+# points at the dot-local/bin wrapper, which sources the home-manager env.
 SESSION_FILE=/usr/share/wayland-sessions/hyprland.desktop
 
 echo "==> Installing $SESSION_FILE"

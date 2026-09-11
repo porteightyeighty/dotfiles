@@ -15,10 +15,8 @@
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
--- scale = "auto" picks 1.5 on this panel (1920x1080 on 14" is ~157 DPI, over
--- Hyprland's auto-scale threshold), giving apps a logical 1280x720 canvas that
--- gets upscaled — everything 50% larger and softer. GNOME ran this display at
--- 1.0, so pin it.
+-- scale pinned to 1: "auto" picks 1.5 on this ~157 DPI panel, upscaling
+-- everything from a logical 1280x720. GNOME ran it at 1.0.
 hl.monitor({
     output   = "",
     mode     = "preferred",
@@ -43,46 +41,17 @@ local menu        = "fuzzel"
 
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 
--- Autostart necessary processes (like notifications daemons, status bars, etc.)
+-- Autostart. waybar, mako and the tray apps self-deduplicate; hypridle and
+-- hyprpolkitagent do not, so both are guarded.
 --
--- These run on every compositor start. waybar, mako and the two tray apps
--- handle being started twice gracefully — waybar exits if another instance
--- holds the layer-shell surface, the other three exit if another already owns
--- their D-Bus name — so a stray restart is harmless rather than a duplicate.
+-- The polkit guard can't use pidof (nix wraps the binary and comm truncates to
+-- ".hyprpolkitagen") nor pgrep -f (which matches the guard's own command line),
+-- hence the comm pattern accepting both spellings. Its path is spelled out
+-- because the package installs to libexec, not bin.
 --
--- hypridle and hyprpolkitagent do NOT self-deduplicate; both were checked by
--- starting a second copy, and both times two processes sat there side by side.
--- For hypridle that means two independent sets of idle timers. So both get an
--- explicit guard.
---
--- The guards are not spelled the same way, and the difference matters.
--- `pidof hypridle` is fine — the name is short and the binary unwrapped.
--- hyprpolkitagent is neither: nix wraps it, and Linux truncates a process's
--- comm to 15 characters, so it appears as ".hyprpolkitagen" and plain
--- `pidof hyprpolkitagent` never matches.
---
--- The obvious fix, `pgrep -f`, is worse than useless here: the guard's own
--- shell command line contains the string it searches for, so it always finds
--- itself, always concludes the agent is running, and never starts it. Matching
--- against comm instead sidesteps that entirely. The pattern accepts both the
--- wrapped and unwrapped spellings so it keeps working if nix stops wrapping.
---
--- hyprpolkitagent is what puts a password prompt on screen when something
--- wants privileges (pkexec, gnome-disks, firmware updates). Without an agent
--- running, those requests fail with no dialog and often no error at all.
--- The path is spelled out to libexec on purpose: the package installs the
--- binary there rather than in bin, so a bare name does not resolve on PATH.
--- ~/.nix-profile rather than a store path, so it survives a generation bump.
---
--- 1Password and Mullvad live in ~/.config/autostart as XDG .desktop entries,
--- which GNOME honours and bare Hyprland does not — there is no XDG autostart
--- implementation here, so they have to be listed explicitly. Both want the
--- system tray, which waybar provides, so they start after it.
---
--- 1Password matters beyond convenience: git commits are SSH-signed through
--- its agent socket, so without it running every commit fails to sign.
--- Mullvad's actual VPN connection comes from mullvad-daemon, a system service
--- that runs regardless — this is only the tray GUI.
+-- 1Password and Mullvad are XDG autostart entries, which bare Hyprland has no
+-- implementation for. Both want waybar's tray, so they start after it.
+-- 1Password also holds the SSH agent socket git signs commits with.
 hl.on("hyprland.start", function ()
   hl.exec_cmd("waybar")
   hl.exec_cmd("mako")
@@ -307,26 +276,16 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
--- Moved off SUPER+J, which is now the hjkl "focus down" bind — two binds on
--- one key both fire rather than the later one winning. T for togglesplit.
+-- Moved off SUPER+J, now "focus down" — colliding binds both fire.
 hl.bind(mainMod .. " + T", hl.dsp.layout("togglesplit"))    -- dwindle only
 
--- Fullscreen. The stock config binds pseudo, float and close but nothing for
--- fullscreen at all, which is the one every tiling setup is expected to have.
---
--- "fullscreen" is the real thing: no gaps, no border, covers the bar.
--- "maximized" fills the window's slot in the layout but keeps the gaps, the
--- border and the bar — the more useful of the two day to day.
+-- fullscreen covers the bar; maximized fills the layout slot but keeps gaps,
+-- border and bar.
 hl.bind(mainMod .. " + F",           hl.dsp.window.fullscreen({ action = "toggle" }))
 hl.bind(mainMod .. " + SHIFT + F",   hl.dsp.window.fullscreen({ action = "toggle", mode = "maximized" }))
 
--- Focus and window movement, on both hjkl and the arrow keys. Generated rather
--- than written out sixteen times, the same way the workspace binds below are.
---
--- window.move({ direction }) rearranges a window inside the layout; the
--- window.move({ workspace }) further down sends it to another workspace. Same
--- dispatcher, different argument, and SHIFT+hjkl vs SHIFT+[0-9] keeps them
--- from colliding.
+-- Focus and window movement, on both hjkl and the arrows. move({ direction })
+-- rearranges within the layout; move({ workspace }) below sends elsewhere.
 local directions = {
     { key = "h", arrow = "left",  direction = "left"  },
     { key = "j", arrow = "down",  direction = "down"  },
@@ -341,19 +300,12 @@ for _, d in ipairs(directions) do
     end
 end
 
--- Resize submap. SUPER+R is the launcher, so this is shifted.
+-- Resize submap (SUPER+R is the launcher, so this is shifted). Modal layer:
+-- bare hjkl/arrows resize repeatedly, escape leaves. Also what waybar's
+-- hyprland/submap module displays.
 --
--- A submap is a modal layer: SUPER+SHIFT+R enters it, after which bare hjkl
--- and the arrows resize the focused window repeatedly without holding any
--- modifier, and escape leaves. This is also what finally gives waybar's
--- hyprland/submap module something to display — it has been in the bar config
--- since the beginning showing nothing, because no submap existed.
---
--- Each key grows or shrinks the window in the direction it points: l widens,
--- h narrows, j grows downward, k shrinks upward.
---
--- Note there is deliberately no `catchall` bind here. It fires on *any* key,
--- hjkl included, so it would drop out of the submap after a single resize.
+-- No `catchall` bind: it fires on any key, hjkl included, so it would exit the
+-- submap after a single resize.
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.submap("resize"))
 
 hl.define_submap("resize", function ()
@@ -397,9 +349,8 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Screenshots. grim captures, slurp picks the region; the capture goes to
--- stdout so it can land in both the clipboard and a dated file in one pass.
--- SUPER+SHIFT+S is already the scratchpad, so these sit on Print.
+-- Screenshots. grim to stdout, so it lands in the clipboard and a dated file
+-- in one pass. SUPER+SHIFT+S is the scratchpad, so these sit on Print.
 local screenshotDir = "$HOME/Pictures/Screenshots"
 local function screenshot(grimArgs)
     return hl.dsp.exec_cmd(
@@ -412,18 +363,9 @@ end
 hl.bind("Print",           screenshot('-g "$(slurp)"')) -- region select
 hl.bind("SHIFT + Print",   screenshot(""))              -- whole output
 
--- Lock. Goes through logind rather than running swaylock directly, so this
--- bind, the idle timer and lid-close all take the same path — hypridle.conf's
--- lock_cmd is the single place the locker is named.
---
--- That locker is swaylock from dnf, not nix: pam_unix shells out to
--- unix_chkpwd to read /etc/shadow and that helper must be setuid root, which
--- the nix store cannot express, so a nix-built locker (hyprlock included)
--- rejects every correct password.
---
--- CTRL is in there because plain SUPER+L is the hjkl "focus right" bind. Two
--- binds on one key both fire — Hyprland stacks them rather than letting the
--- later one win — so SUPER+L would have moved focus and locked the screen.
+-- Lock via logind, so this bind, the idle timer and lid-close share one path;
+-- hypridle.conf's lock_cmd is the only place the locker is named. CTRL because
+-- plain SUPER+L is "focus right".
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("loginctl lock-session"))
 
 -- Laptop multimedia keys for volume and LCD brightness

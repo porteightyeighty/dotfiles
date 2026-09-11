@@ -1,11 +1,7 @@
 #!/usr/bin/env sh
-# Session entry point for GDM (see /usr/share/wayland-sessions/hyprland.desktop,
-# installed by scripts/fedora-bootstrap.sh).
-#
-# GDM execs this directly — it is not a login shell, so none of the usual shell
-# rc files run and nothing from the nix profile would otherwise be on PATH.
-# home-manager writes its environment to hm-session-vars.sh; source that first
-# so the compositor and everything it exec-once's resolve.
+# Session entry point for GDM (session file installed by
+# scripts/fedora-bootstrap.sh). GDM execs this directly, not as a login shell,
+# so nothing from the nix profile would otherwise be on PATH.
 
 HM_VARS="$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
 [ -r "$HM_VARS" ] && . "$HM_VARS"
@@ -13,13 +9,11 @@ HM_VARS="$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
 PATH="$HOME/.nix-profile/bin:$HOME/.local/bin:$PATH"
 export PATH
 
-# Portals and any session-scoped systemd units need these; GDM sets XDG_* but
-# not the desktop identity Hyprland's portal keys off.
+# GDM sets XDG_* but not the desktop identity Hyprland's portal keys off.
 export XDG_CURRENT_DESKTOP=Hyprland
 export XDG_SESSION_DESKTOP=Hyprland
 export XDG_SESSION_TYPE=wayland
 
-# Hyprland wants to be started through its own watchdog wrapper; launching the
-# compositor binary directly prints a warning that it is only meant for
-# debugging. Anything after -- goes to Hyprland itself.
+# Via the watchdog wrapper; the bare binary warns it is for debugging only.
+# Anything after -- goes to Hyprland.
 exec start-hyprland -- "$@"

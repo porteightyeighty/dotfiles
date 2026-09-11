@@ -1,11 +1,9 @@
-/* Waybar styling. GTK CSS — a subset of real CSS: no variables in older GTK,
- * no flexbox. Selectors are widget names (#clock) and classes (.modules-left).
- * Reload with: killall -SIGUSR2 waybar */
+/* GTK CSS: no variables, no flexbox. Selectors are widget names (#clock) and
+ * classes (.modules-left). Reload with: killall -SIGUSR2 waybar */
 
 * {
   font-family: "MonaspiceAr Nerd Font", sans-serif;
   font-size: 13px;
-  /* GTK draws a focus outline on hover by default; kill it. */
   border: none;
   border-radius: 0;
   min-height: 0;
@@ -35,8 +33,7 @@ window#waybar {
   color: #9a9aa0;
 }
 
-/* Right-hand modules. Padding lives here rather than on `*` so the workspace
- * buttons keep their own tighter spacing. */
+/* Padding here rather than on `*`, so workspace buttons keep tighter spacing. */
 #tray,
 #backlight,
 #pulseaudio,

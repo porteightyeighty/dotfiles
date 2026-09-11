@@ -1,5 +1,4 @@
-// Waybar. Symlinked out-of-store from ~/dotfiles, so edits here take effect on
-// the next reload — no `hms` needed. Reload with: kill -SIGUSR2 $(pgrep -f '^waybar$')
+// Reload with: kill -SIGUSR2 $(pgrep -f '^waybar$')
 {
   "layer": "top",
   "position": "top",
@@ -11,7 +10,6 @@
   "modules-right": ["tray", "backlight", "pulseaudio", "network", "battery", "clock"],
 
   "hyprland/workspaces": {
-    // Only shows workspaces that exist. Click to switch.
     "on-click": "activate",
     "format": "{id}"
   },
@@ -33,7 +31,6 @@
   },
 
   "pulseaudio": {
-    // Reads from PipeWire via its pulse shim — no PulseAudio needed.
     "format": "{icon} {volume}%",
     "format-muted": "󰝟 muted",
     "format-icons": ["", "", ""],

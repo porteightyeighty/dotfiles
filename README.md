@@ -75,10 +75,8 @@ no `hms` needed.
 The desktop is Hyprland, config symlinked out-of-store from this repo so edits
 in the working tree take effect with `hyprctl reload` — no rebuild.
 
-`dot-config/hypr/hyprland.lua` is **Hyprland's own shipped default config**,
-verbatim except for the three program variables in the `MY PROGRAMS` section
-(ghostty / yazi / fuzzel instead of kitty / dolphin / hyprlauncher). Diff it
-against the stock file any time to see exactly what has been customised:
+`dot-config/hypr/hyprland.lua` started as **Hyprland's own shipped default
+config**. Diff it against the stock file to see what has been customised:
 
 ```bash
 diff "$(dirname "$(readlink -f "$(command -v Hyprland)")")/../share/hypr/hyprland.lua" \
@@ -86,40 +84,34 @@ diff "$(dirname "$(readlink -f "$(command -v Hyprland)")")/../share/hypr/hyprlan
 ```
 
 A bar (waybar), notifications (mako), screenshots (grim + slurp) and an idle
-ladder (hypridle + swaylock) have since been added on top.
-Everything beyond that — wallpaper, clipboard history, theming — is deliberately
-absent; add each when you actually want it: a line in `home.packages` and a few
-in the config.
+ladder (hypridle + swaylock) have since been added on top. Everything beyond
+that — wallpaper, clipboard history, theming — is deliberately absent.
 
 **The lock screen is the one piece that cannot come from nix.** PAM's
 `pam_unix` verifies passwords through the setuid-root `unix_chkpwd` helper, and
 the nix store cannot carry a setuid bit, so a nix-built locker (hyprlock
 included) rejects every correct password. `swaylock` therefore comes from `dnf`
-via `fedora-bootstrap.sh`, linking Fedora's libpam and its setuid helper. If a
-locker ever starts refusing a password you know is right, check which one is
-on `PATH` — that is this problem resurfacing.
+via `fedora-bootstrap.sh`. If a locker ever starts refusing a password you know
+is right, check which one is on `PATH` — that is this problem resurfacing.
 
 Idle behaviour lives in `dot-config/hypr/hypridle.conf` (hyprlang, not Lua —
 hypridle is a separate daemon): dim at 5m, lock at 10m, screen off at 11m,
-suspend at 30m, and lock before sleep so closing the lid is safe. `SUPER+L`
-locks on demand. Everything locks via `loginctl lock-session`, so the locker is
-named in exactly one place.
+suspend at 30m, and lock before sleep so closing the lid is safe.
+`SUPER+CTRL+L` locks on demand. Everything locks via `loginctl lock-session`,
+so the locker is named in exactly one place.
 
 **Lua, not `hyprland.conf`.** As of 0.56 Hyprland looks for `hyprland.lua`
-first and only falls back to the legacy hyprlang `.conf` parser; the legacy
-default generator is now a stub that tells you not to use it. The Lua config
-also ships LuaLS type definitions at `share/hypr/stubs/hl.meta.lua`, so nvim
-can complete and typecheck the config.
+first and only falls back to the legacy hyprlang `.conf` parser. The Lua config
+ships LuaLS type definitions at `share/hypr/stubs/hl.meta.lua`, so nvim can
+complete and typecheck it.
 
 **Where each piece comes from:**
 
 - **Compositor — nix.** Fedora dropped the package after F42.
 - **System layer — `dnf`,** via `scripts/fedora-bootstrap.sh`: a handful of
-  packages (including `swaylock`, for the PAM reason above),
-  the GDM session entry, and the `/run/opengl-driver` glue that lets
-  nix-built GL apps find the host Mesa driver (home-manager generates the
-  setup script; this is the non-NixOS GPU problem `nixGL` otherwise solves,
-  done once system-wide rather than per-command).
+  packages (including `swaylock`, for the PAM reason above), the GDM session
+  entry, and the `/run/opengl-driver` glue that lets nix-built GL apps find the
+  host Mesa driver — the non-NixOS GPU problem `nixGL` otherwise solves.
 
 **Setup on a new Fedora machine:**
 
