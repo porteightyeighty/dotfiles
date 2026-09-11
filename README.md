@@ -85,7 +85,8 @@ diff "$(dirname "$(readlink -f "$(command -v Hyprland)")")/../share/hypr/hyprlan
 
 A bar (waybar), notifications (mako), screenshots (grim + slurp), an idle
 ladder (hypridle + swaylock) and clipboard history (cliphist, `SUPER+SHIFT+V`)
-have since been added on top. Everything beyond that — wallpaper, theming — is
+have since been added on top, with network and bluetooth managed from waybar's
+tray (nm-applet, blueman). Everything beyond that — wallpaper, theming — is
 deliberately absent.
 
 **The lock screen is the one piece that cannot come from nix.** PAM's

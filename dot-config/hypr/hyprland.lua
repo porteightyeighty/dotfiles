@@ -62,6 +62,10 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("pidof hypridle >/dev/null || hypridle")
   hl.exec_cmd("pgrep -x '[.]?hyprpolkitagen[t]?' >/dev/null || $HOME/.nix-profile/libexec/hyprpolkitagent")
   hl.exec_cmd("pgrep -x wl-paste >/dev/null || { wl-paste --type text --watch cliphist store & wl-paste --type image --watch cliphist store & }")
+  -- --indicator picks the StatusNotifierItem backend waybar speaks; the XEmbed
+  -- default shows nothing under Wayland.
+  hl.exec_cmd("nm-applet --indicator")
+  hl.exec_cmd("blueman-applet")
   hl.exec_cmd("/opt/1Password/1password --silent")
   -- Quoted: exec_cmd goes through a shell and the path contains a space.
   hl.exec_cmd("'/opt/Mullvad VPN/mullvad-vpn'")

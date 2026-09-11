@@ -93,6 +93,9 @@ in
 
     hypridle       # idle ladder: dim, lock, DPMS off, suspend
     hyprpolkitagent # privilege prompts, autostarted from hyprland.lua
+
+    networkmanagerapplet # nm-applet — wifi picker in waybar's tray
+    blueman              # blueman-applet — bluetooth, same tray
     # swaylock comes from dnf, not nix — setuid PAM helper. See
     # scripts/fedora-bootstrap.sh.
   ];
