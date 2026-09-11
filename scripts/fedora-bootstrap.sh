@@ -8,18 +8,22 @@ set -euo pipefail
 # A no-op on Fedora Workstation, which ships all of these; here for a minimal
 # base. wireplumber provides wpctl, used by the volume binds.
 #
-# swaylock is the one desktop package that CANNOT come from nix, so don't tidy
-# it into home.packages: pam_unix verifies passwords via unix_chkpwd, which must
-# be setuid root, and the store cannot carry setuid. The dnf build links
-# Fedora's libpam and ships /etc/pam.d/swaylock, so it needs no PAM setup.
+# swaylock and mate-polkit CANNOT come from nix, so don't tidy them into
+# home.packages: both authenticate through a setuid-root helper, and the store
+# cannot carry setuid. The dnf builds link Fedora's libpam and ship their own
+# /etc/pam.d entries, so neither needs PAM setup.
 #
-# The polkit agent is not here — hyprpolkitagent from nixpkgs, autostarted from
-# hyprland.lua. mate-polkit is the dnf fallback if that ever breaks.
+# mate-polkit replaces nixpkgs' hyprpolkitagent, which cannot work off NixOS:
+# nixpkgs patches libpolkit-agent to exec /run/wrappers/bin/polkit-agent-helper-1,
+# a NixOS-only setuid wrapper. On Fedora that path is absent, so every auth
+# attempt fails instantly, the agent retries in a loop, and it overflows its QML
+# stack and dumps core — no dialog, then "not authorized".
 SYSTEM_PKGS=(
   pipewire
   wireplumber
   xdg-user-dirs
   swaylock       # lock screen — see the PAM note above
+  mate-polkit    # polkit agent — see the PAM note above
 )
 
 echo "==> Installing system packages"

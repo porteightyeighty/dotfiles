@@ -41,13 +41,14 @@ local menu        = "fuzzel"
 
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 
--- Autostart. waybar, mako and the tray apps self-deduplicate; hypridle,
--- hyprpolkitagent and the clipboard watchers do not, so those are guarded.
+-- Autostart. waybar, mako and the tray apps self-deduplicate; hypridle, the
+-- polkit agent and the clipboard watchers do not, so those are guarded.
 --
--- The polkit guard can't use pidof (nix wraps the binary and comm truncates to
--- ".hyprpolkitagen") nor pgrep -f (which matches the guard's own command line),
--- hence the comm pattern accepting both spellings. Its path is spelled out
--- because the package installs to libexec, not bin.
+-- The polkit agent is mate-polkit from dnf, not nixpkgs' hyprpolkitagent: the
+-- nix build execs /run/wrappers/bin/polkit-agent-helper-1, which exists only on
+-- NixOS. See scripts/fedora-bootstrap.sh. Its path is spelled out because the
+-- package installs to libexec, and the guard matches on that path because comm
+-- truncates the name to 15 characters.
 --
 -- The clipboard watchers take one guard between them: pgrep -f would match the
 -- guard's own command line, so it matches comm instead, which can't tell the
@@ -60,7 +61,7 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("waybar")
   hl.exec_cmd("mako")
   hl.exec_cmd("pidof hypridle >/dev/null || hypridle")
-  hl.exec_cmd("pgrep -x '[.]?hyprpolkitagen[t]?' >/dev/null || $HOME/.nix-profile/libexec/hyprpolkitagent")
+  hl.exec_cmd("pidof /usr/libexec/polkit-mate-authentication-agent-1 >/dev/null || /usr/libexec/polkit-mate-authentication-agent-1")
   hl.exec_cmd("pgrep -x wl-paste >/dev/null || { wl-paste --type text --watch cliphist store & wl-paste --type image --watch cliphist store & }")
   -- --indicator picks the StatusNotifierItem backend waybar speaks; the XEmbed
   -- default shows nothing under Wayland.
