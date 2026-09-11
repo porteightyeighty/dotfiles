@@ -1,0 +1,57 @@
+-------------------
+---- AUTOSTART ----
+-------------------
+
+-- See https://wiki.hypr.land/Configuring/Basics/Autostart/
+
+-- Autostart. waybar, mako and the tray apps self-deduplicate; hypridle, the
+-- polkit agent, swayosd, swaybg and the clipboard watchers do not, so those
+-- are guarded.
+--
+-- The polkit agent is mate-polkit from dnf, not nixpkgs' hyprpolkitagent: the
+-- nix build execs /run/wrappers/bin/polkit-agent-helper-1, which exists only on
+-- NixOS. See scripts/fedora-bootstrap.sh. Its path is spelled out because the
+-- package installs to libexec, and the guard matches on that path because comm
+-- truncates the name to 15 characters.
+--
+-- The clipboard watchers take one guard between them: pgrep -f would match the
+-- guard's own command line, so it matches comm instead, which can't tell the
+-- two apart.
+--
+-- 1Password and Mullvad are XDG autostart entries, which bare Hyprland has no
+-- implementation for. Both want waybar's tray, so they start after it.
+-- 1Password also holds the SSH agent socket git signs commits with.
+hl.on("hyprland.start", function ()
+  hl.exec_cmd("waybar")
+  hl.exec_cmd("mako")
+  hl.exec_cmd("pidof hypridle >/dev/null || hypridle")
+  hl.exec_cmd("pidof /usr/libexec/polkit-mate-authentication-agent-1 >/dev/null || /usr/libexec/polkit-mate-authentication-agent-1")
+  hl.exec_cmd("pgrep -x wl-paste >/dev/null || { wl-paste --type text --watch cliphist store & wl-paste --type image --watch cliphist store & }")
+
+  hl.exec_cmd("pidof swayosd-server >/dev/null || swayosd-server")
+
+  -- Tested up front: swaybg does not exit on a missing image, it just sits
+  -- there logging, so a `||` fallback would never fire.
+  hl.exec_cmd("pidof swaybg >/dev/null || " ..
+              "{ W=\"$HOME/Pictures/Wallpapers/current\"; " ..
+              "if [ -f \"$W\" ]; then swaybg -m fill -i \"$W\"; " ..
+              "else swaybg -c '#18181c'; fi; }")
+
+  -- --indicator picks the StatusNotifierItem backend waybar speaks; the XEmbed
+  -- default shows nothing under Wayland.
+  hl.exec_cmd("nm-applet --indicator")
+  hl.exec_cmd("blueman-applet")
+  hl.exec_cmd("/opt/1Password/1password --silent")
+  -- Quoted: exec_cmd goes through a shell and the path contains a space.
+  hl.exec_cmd("'/opt/Mullvad VPN/mullvad-vpn'")
+end)
+
+
+-------------------------------
+---- ENVIRONMENT VARIABLES ----
+-------------------------------
+
+-- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
+
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")

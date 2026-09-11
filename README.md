@@ -76,18 +76,18 @@ The desktop is Hyprland, config symlinked out-of-store from this repo so edits
 in the working tree take effect with `hyprctl reload` — no rebuild.
 
 `dot-config/hypr/hyprland.lua` started as **Hyprland's own shipped default
-config**. Diff it against the stock file to see what has been customised:
-
-```bash
-diff "$(dirname "$(readlink -f "$(command -v Hyprland)")")/../share/hypr/hyprland.lua" \
-     ~/dotfiles/dot-config/hypr/hyprland.lua
-```
+config** and is now a thin entry point over `dot-config/hypr/modules/` —
+`monitors`, `looknfeel`, `input`, `autostart`, `bindings`, `windows`. The stock
+file is still a useful reference:
+`$(dirname "$(readlink -f "$(command -v Hyprland)")")/../share/hypr/hyprland.lua`.
 
 A bar (waybar), notifications (mako), screenshots (grim + slurp), an idle
-ladder (hypridle + swaylock) and clipboard history (cliphist, `SUPER+SHIFT+V`)
-have since been added on top, with network and bluetooth managed from waybar's
-tray (nm-applet, blueman). Everything beyond that — wallpaper, theming — is
-deliberately absent.
+ladder (hypridle + swaylock), clipboard history (cliphist, `SUPER+SHIFT+V`), an
+OSD for the media keys (swayosd) and a wallpaper (swaybg — drop an image at
+`~/Pictures/Wallpapers/current`, otherwise a flat colour) sit on top, with
+network and bluetooth managed from waybar's tray (nm-applet, blueman). Theming
+is deliberately absent; `docs/hyprland-backlog.md` records what else was
+considered and skipped.
 
 **The lock screen is the one piece that cannot come from nix.** PAM's
 `pam_unix` verifies passwords through the setuid-root `unix_chkpwd` helper, and

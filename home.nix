@@ -80,11 +80,13 @@ in
     fuzzel         # $menu — SUPER+R
     brightnessctl  # XF86MonBrightness binds
     playerctl      # XF86Audio{Next,Prev,Play} binds
-    # wpctl (volume binds) comes from Fedora's wireplumber, not nix.
+    swayosd        # on-screen volume/brightness indicator for the XF86 binds
+    # wpctl is no longer bound to a key — swayosd drives WirePlumber directly.
 
-    waybar         # status bar, autostarted from hyprland.lua
+    waybar         # status bar, autostarted from hypr/modules/autostart.lua
     mako           # notification daemon, D-Bus activated
     libnotify      # notify-send, for testing mako
+    swaybg         # wallpaper, autostarted from hypr/modules/autostart.lua
 
     grim           # screenshot capture — Print
     slurp          # region picker, feeds grim on Print
