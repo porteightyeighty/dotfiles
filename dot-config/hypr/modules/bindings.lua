@@ -15,21 +15,22 @@ local menu        = "fuzzel"
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
-local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
+hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal), { description = "Terminal (ghostty)" })
+local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close(), { description = "Close window" })
 -- closeWindowBind:set_enabled(false)
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"), { description = "Exit Hyprland" })
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), { description = "File manager (yazi)" })
+hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle float" })
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu), { description = "Launcher (fuzzel)" })
+hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Pseudo-tile" })
 -- Moved off SUPER+J, now "focus down" — colliding binds both fire.
-hl.bind(mainMod .. " + T", hl.dsp.layout("togglesplit"))    -- dwindle only
+hl.bind(mainMod .. " + T", hl.dsp.layout("togglesplit"), { description = "Toggle split (dwindle)" })  -- dwindle only
+hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("hypr-bindings"), { description = "Keybinding cheatsheet" })
 
 -- fullscreen covers the bar; maximized fills the layout slot but keeps gaps,
 -- border and bar.
-hl.bind(mainMod .. " + F",           hl.dsp.window.fullscreen({ action = "toggle" }))
-hl.bind(mainMod .. " + SHIFT + F",   hl.dsp.window.fullscreen({ action = "toggle", mode = "maximized" }))
+hl.bind(mainMod .. " + F",         hl.dsp.window.fullscreen({ action = "toggle" }), { description = "Fullscreen" })
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ action = "toggle", mode = "maximized" }), { description = "Maximize (keep gaps & bar)" })
 
 -- Focus and window movement, on both hjkl and the arrows. move({ direction })
 -- rearranges within the layout; move({ workspace }) below sends elsewhere.
@@ -42,8 +43,8 @@ local directions = {
 
 for _, d in ipairs(directions) do
     for _, key in ipairs({ d.key, d.arrow }) do
-        hl.bind(mainMod .. " + " .. key,           hl.dsp.focus({ direction = d.direction }))
-        hl.bind(mainMod .. " + SHIFT + " .. key,   hl.dsp.window.move({ direction = d.direction }))
+        hl.bind(mainMod .. " + " .. key,         hl.dsp.focus({ direction = d.direction }), { description = "Focus " .. d.direction })
+        hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = d.direction }), { description = "Move window " .. d.direction })
     end
 end
 
@@ -53,7 +54,7 @@ end
 --
 -- No `catchall` bind: it fires on any key, hjkl included, so it would exit the
 -- submap after a single resize.
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.submap("resize"))
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.submap("resize"), { description = "Resize mode (hjkl)" })
 
 hl.define_submap("resize", function ()
     local step = 40
@@ -68,33 +69,33 @@ hl.define_submap("resize", function ()
 
         for _, key in ipairs({ d.key, d.arrow }) do
             hl.bind(key, hl.dsp.window.resize({ x = delta.x, y = delta.y, relative = true }),
-                    { repeating = true })
+                    { repeating = true, description = "Resize " .. d.direction })
         end
     end
 
-    hl.bind("escape", hl.dsp.submap("reset"))
-    hl.bind("return", hl.dsp.submap("reset"))
+    hl.bind("escape", hl.dsp.submap("reset"), { description = "Exit resize mode" })
+    hl.bind("return", hl.dsp.submap("reset"), { description = "Exit resize mode" })
 end)
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
-    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}))
-    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
+    hl.bind(mainMod .. " + " .. key,         hl.dsp.focus({ workspace = i}),             { description = "Workspace " .. i })
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }),       { description = "Move to workspace " .. i })
 end
 
 -- Example special workspace (scratchpad)
-hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"), { description = "Scratchpad (toggle special)" })
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), { description = "Move to scratchpad" })
 
 -- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Next workspace" })
+hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }), { description = "Previous workspace" })
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true, description = "Move window (drag)" })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize window (drag)" })
 
 -- Screenshots. grim to stdout, so it lands in the clipboard and a dated file
 -- in one pass. SUPER+SHIFT+S is the scratchpad, so these sit on Print.
@@ -107,17 +108,18 @@ local function screenshot(grimArgs)
     )
 end
 
-hl.bind("Print",           screenshot('-g "$(slurp)"')) -- region select
-hl.bind("SHIFT + Print",   screenshot(""))              -- whole output
+hl.bind("Print",           screenshot('-g "$(slurp)"'), { description = "Screenshot region" }) -- region select
+hl.bind("SHIFT + Print",   screenshot(""),              { description = "Screenshot full output" }) -- whole output
 
 -- Clipboard history. SUPER+V is float-toggle, so the picker is shifted.
 hl.bind(mainMod .. " + SHIFT + V",
-        hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"))
+        hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"),
+        { description = "Clipboard history" })
 
 -- Lock via logind, so this bind, the idle timer and lid-close share one path;
 -- hypridle.conf's lock_cmd is the only place the locker is named. CTRL because
 -- plain SUPER+L is "focus right".
-hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("loginctl lock-session"))
+hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("loginctl lock-session"), { description = "Lock session" })
 
 -- Laptop multimedia keys, routed through swayosd-client so each press draws an
 -- OSD. swayosd drives WirePlumber itself, but not brightness: its --brightness
@@ -132,15 +134,15 @@ local function brightness(arg)
     )
 end
 
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("swayosd-client --output-volume raise"),       { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume lower"),       { locked = true, repeating = true })
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"), { locked = true, repeating = true })
-hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"),  { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp",   brightness("5%+"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", brightness("5%-"), { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("swayosd-client --output-volume raise"),       { locked = true, repeating = true, description = "Volume up" })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume lower"),       { locked = true, repeating = true, description = "Volume down" })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"), { locked = true, repeating = true, description = "Toggle mute" })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"),  { locked = true, repeating = true, description = "Toggle mic mute" })
+hl.bind("XF86MonBrightnessUp",   brightness("5%+"), { locked = true, repeating = true, description = "Brightness up" })
+hl.bind("XF86MonBrightnessDown", brightness("5%-"), { locked = true, repeating = true, description = "Brightness down" })
 
 -- Requires playerctl
-hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true, description = "Media next" })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "Media play/pause" })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "Media play/pause" })
+hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true, description = "Media previous" })

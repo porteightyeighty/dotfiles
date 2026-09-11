@@ -398,6 +398,9 @@ in
   home.file.".local/bin/theme-set" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-local/bin/theme-set";
   };
+  home.file.".local/bin/hypr-bindings" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = link "dot-local/bin/hypr-bindings";
+  };
   home.file.".gitignore_global".source = link "dot-gitignore_global";
   home.file.".npmrc".source = link "dot-npmrc";
 

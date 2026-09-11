@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Searchable keybinding cheatsheet. Reads the live bind tree from
+# `hyprctl binds -j`, feeds a human-readable list to fuzzel, and dispatches the
+# selected binding with `hyprctl dispatch`.
+set -euo pipefail
+
+if ! hyprctl binds -j >/dev/null 2>&1; then
+    echo "hypr-bindings: Hyprland is not running" >&2
+    exit 1
+fi
+
+# jq emits tab-separated: key+description (display)   dispatcher   arg
+# Display lines are padded to two columns (keybinding | description) and sorted
+# by category so related binds appear together.
+table=$(hyprctl binds -j | jq -r '
+    def mods($m):
+        ["SUPER", "SHIFT", "CTRL", "ALT", "CAPS", "MOD2", "MOD3", "MOD5"] as $names
+      | [64, 1, 4, 8, 2, 16, 32, 128] as $bits
+      | [range(0; $bits | length)
+         | select((($m / $bits[.]) | floor) % 2 == 1)
+         | $names[.]]
+      | if length == 0 then "" else join("+") end;
+
+    def prio:
+      if   .description | test("^(Terminal|Launcher|File manager)") then 0
+      elif .description | test("^(Close window|Fullscreen|Maximize|Toggle float|Pseudo-tile|Toggle split)") then 10
+      elif .description | test("^Focus ")                          then 20
+      elif .description | test("^Move window [a-z]")              then 25
+      elif .description | test("Resize mode|Move window \\(|Resize window") then 30
+      elif .description | test("^Workspace ")                      then 40
+      elif .description | test("^Move to workspace ")              then 41
+      elif .description | test("(Scratchpad|Next workspace|Previous workspace)") then 50
+      elif .description | test("^Screenshot")                     then 60
+      elif .description | test("(Lock session|Exit Hyprland)")    then 70
+      elif .description | test("^Clipboard")                      then 75
+      elif .description | test("^Keybinding")                     then 99
+      else 80 end;
+
+    def wsnum:
+      (.description | capture("(?<n>[0-9]+)")?.n // "99") | tonumber;
+
+    map(select(.mouse != true)
+        | select((.submap // "") == "")
+        | select((.key // "") | test("^XF86") | not)
+        | select(.dispatcher != "exec" or (.arg | contains("hypr-bindings") | not)))
+    | map(. + { _p: prio, _n: wsnum })
+    | sort_by([._p, ._n, .description])
+    | .[]
+    | ((mods(.modmask)) as $m
+       | ((if $m == "" then "" else $m + "+" end) + (.key // "")) as $k
+       | ($k + " " * ([0, 20 - ($k | length)] | max)) + "  " + .description
+         + "\t" + .dispatcher + "\t" + (.arg // ""))
+')
+
+display=$(printf '%s\n' "$table" | cut -f1)
+
+sel=$(printf '%s\n' "$display" | fuzzel --dmenu --width 55 --match-mode=fuzzy --prompt="keybinds> " || true)
+[ -z "$sel" ] && exit 0
+
+line=$(printf '%s\n' "$table" | awk -F'\t' -v sel="$sel" '$1 == sel { print; exit }')
+[ -z "$line" ] && exit 0
+disp=$(printf '%s\n' "$line" | cut -f2)
+arg=$(printf '%s\n' "$line" | cut -f3)
+
+if [ -n "$arg" ]; then
+    hyprctl dispatch "$disp" "$arg"
+else
+    hyprctl dispatch "$disp"
+fi
