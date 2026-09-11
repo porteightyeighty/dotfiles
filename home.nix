@@ -142,6 +142,7 @@ in
   programs.tmux = {
     enable = true;
     prefix = "C-b";
+    renumberWindows = true;
     plugins = with pkgs.tmuxPlugins; [
       sensible
       vim-tmux-navigator
