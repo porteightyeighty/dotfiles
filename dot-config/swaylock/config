@@ -1,0 +1,64 @@
+# swaylock — the lock screen. Read automatically from ~/.config/swaylock/config,
+# so hypridle.conf's lock_cmd stays a bare `swaylock -f`.
+#
+# Symlinked out-of-store, so edits are live: just run `swaylock` to see them.
+#
+# Note this is Fedora's swaylock, not nix's — pam_unix needs the setuid-root
+# unix_chkpwd helper and the store cannot carry a setuid bit. See
+# scripts/fedora-bootstrap.sh. That also means no --clock/--timestr/--datestr:
+# those belong to the swaylock-effects fork, which Fedora does not package, so
+# there is no clock on the lock screen and no way to add one short of swapping
+# the locker.
+
+# The whole point of the config. Without this the screen is a flat colour with
+# nothing on it until you happen to press a key, which is indistinguishable
+# from a display that has simply blanked or died — you end up mashing keys to
+# find out whether the machine is alive. The ring is always drawn instead.
+indicator-idle-visible
+indicator-radius=110
+indicator-thickness=8
+
+# Caps Lock is worth surfacing: it is the reason a password that is definitely
+# correct gets rejected, and on a lock screen there is nothing else to reveal it.
+indicator-caps-lock
+
+# Background. Deliberately not pure black — near-black reads as "screen off",
+# and this screen exists to look deliberate.
+color=1a1a1a
+
+# Ring colours track state, matching the compositor's active-border gradient
+# (33ccff → 00ff99 in hyprland.lua) so the lock screen looks like it belongs to
+# the same desktop: cyan idle, green while verifying, red on a wrong password.
+ring-color=33ccff
+ring-ver-color=00ff99
+ring-wrong-color=ff5555
+ring-clear-color=f0c674
+
+inside-color=1a1a1acc
+inside-ver-color=1a1a1acc
+inside-wrong-color=1a1a1acc
+inside-clear-color=1a1a1acc
+
+line-uses-ring
+
+# Per-keypress segments around the ring, so typing gives visible feedback
+# without revealing the password length at a glance once cleared.
+key-hl-color=00ff99
+bs-hl-color=ff5555
+separator-color=00000000
+
+text-color=e0e0e0
+text-ver-color=00ff99
+text-wrong-color=ff5555
+text-clear-color=f0c674
+
+font=MonaspiceAr Nerd Font
+font-size=16
+
+# Do not treat a stray Enter on an empty field as an attempt — it only burns a
+# failed-auth counter and flashes red for nothing.
+ignore-empty-password
+
+# Show the failed-attempt count. On a screen with no other feedback, this is
+# what distinguishes "I mistyped once" from "something else has been trying".
+show-failed-attempts

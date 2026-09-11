@@ -404,4 +404,8 @@ in
   xdg.configFile."mako" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-config/mako";
   };
+  # swaylock itself comes from dnf, but its config is ours to manage.
+  xdg.configFile."swaylock" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = link "dot-config/swaylock";
+  };
 }
