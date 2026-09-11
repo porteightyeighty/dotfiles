@@ -37,7 +37,6 @@ window#waybar {
 #tray,
 #backlight,
 #pulseaudio,
-#network,
 #battery,
 #clock {
   padding: 0 6px;
@@ -52,9 +51,5 @@ window#waybar {
 }
 
 #battery.critical {
-  color: #f7768e;
-}
-
-#network.disconnected {
   color: #f7768e;
 }
