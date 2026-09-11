@@ -307,13 +307,75 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+-- Moved off SUPER+J, which is now the hjkl "focus down" bind — two binds on
+-- one key both fire rather than the later one winning. T for togglesplit.
+hl.bind(mainMod .. " + T", hl.dsp.layout("togglesplit"))    -- dwindle only
 
--- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
+-- Fullscreen. The stock config binds pseudo, float and close but nothing for
+-- fullscreen at all, which is the one every tiling setup is expected to have.
+--
+-- "fullscreen" is the real thing: no gaps, no border, covers the bar.
+-- "maximized" fills the window's slot in the layout but keeps the gaps, the
+-- border and the bar — the more useful of the two day to day.
+hl.bind(mainMod .. " + F",           hl.dsp.window.fullscreen({ action = "toggle" }))
+hl.bind(mainMod .. " + SHIFT + F",   hl.dsp.window.fullscreen({ action = "toggle", mode = "maximized" }))
+
+-- Focus and window movement, on both hjkl and the arrow keys. Generated rather
+-- than written out sixteen times, the same way the workspace binds below are.
+--
+-- window.move({ direction }) rearranges a window inside the layout; the
+-- window.move({ workspace }) further down sends it to another workspace. Same
+-- dispatcher, different argument, and SHIFT+hjkl vs SHIFT+[0-9] keeps them
+-- from colliding.
+local directions = {
+    { key = "h", arrow = "left",  direction = "left"  },
+    { key = "j", arrow = "down",  direction = "down"  },
+    { key = "k", arrow = "up",    direction = "up"    },
+    { key = "l", arrow = "right", direction = "right" },
+}
+
+for _, d in ipairs(directions) do
+    for _, key in ipairs({ d.key, d.arrow }) do
+        hl.bind(mainMod .. " + " .. key,           hl.dsp.focus({ direction = d.direction }))
+        hl.bind(mainMod .. " + SHIFT + " .. key,   hl.dsp.window.move({ direction = d.direction }))
+    end
+end
+
+-- Resize submap. SUPER+R is the launcher, so this is shifted.
+--
+-- A submap is a modal layer: SUPER+SHIFT+R enters it, after which bare hjkl
+-- and the arrows resize the focused window repeatedly without holding any
+-- modifier, and escape leaves. This is also what finally gives waybar's
+-- hyprland/submap module something to display — it has been in the bar config
+-- since the beginning showing nothing, because no submap existed.
+--
+-- Each key grows or shrinks the window in the direction it points: l widens,
+-- h narrows, j grows downward, k shrinks upward.
+--
+-- Note there is deliberately no `catchall` bind here. It fires on *any* key,
+-- hjkl included, so it would drop out of the submap after a single resize.
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.submap("resize"))
+
+hl.define_submap("resize", function ()
+    local step = 40
+
+    for _, d in ipairs(directions) do
+        local delta = ({
+            left  = { x = -step, y = 0     },
+            right = { x =  step, y = 0     },
+            up    = { x = 0,     y = -step },
+            down  = { x = 0,     y =  step },
+        })[d.direction]
+
+        for _, key in ipairs({ d.key, d.arrow }) do
+            hl.bind(key, hl.dsp.window.resize({ x = delta.x, y = delta.y, relative = true }),
+                    { repeating = true })
+        end
+    end
+
+    hl.bind("escape", hl.dsp.submap("reset"))
+    hl.bind("return", hl.dsp.submap("reset"))
+end)
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
@@ -358,7 +420,11 @@ hl.bind("SHIFT + Print",   screenshot(""))              -- whole output
 -- unix_chkpwd to read /etc/shadow and that helper must be setuid root, which
 -- the nix store cannot express, so a nix-built locker (hyprlock included)
 -- rejects every correct password.
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
+--
+-- CTRL is in there because plain SUPER+L is the hjkl "focus right" bind. Two
+-- binds on one key both fire — Hyprland stacks them rather than letting the
+-- later one win — so SUPER+L would have moved focus and locked the screen.
+hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("loginctl lock-session"))
 
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
