@@ -309,6 +309,27 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
+-- Screenshots. grim captures, slurp picks the region; the capture goes to
+-- stdout so it can land in both the clipboard and a dated file in one pass.
+-- SUPER+SHIFT+S is already the scratchpad, so these sit on Print.
+local screenshotDir = "$HOME/Pictures/Screenshots"
+local function screenshot(grimArgs)
+    return hl.dsp.exec_cmd(
+        "mkdir -p " .. screenshotDir .. " && " ..
+        "grim " .. grimArgs .. " - | " ..
+        "tee " .. screenshotDir .. "/$(date +%Y-%m-%d_%H-%M-%S).png | wl-copy"
+    )
+end
+
+hl.bind("Print",           screenshot('-g "$(slurp)"')) -- region select
+hl.bind("SHIFT + Print",   screenshot(""))              -- whole output
+
+-- No lock-screen bind. nix-built lockers can't authenticate here: PAM's
+-- pam_unix shells out to unix_chkpwd to read /etc/shadow, and that helper has
+-- to be setuid root — which the nix store cannot express, so every password is
+-- rejected. A locker from dnf (swaylock) links Fedora's libpam and its setuid
+-- /usr/sbin/unix_chkpwd, and is the way to add one later.
+
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })

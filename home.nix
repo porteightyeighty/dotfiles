@@ -78,10 +78,10 @@ in
   # Fedora retired the `hyprland` compositor package after F42 and the
   # solopasha COPR only builds for rawhide, so nixpkgs is the source here.
   #
-  # Deliberately minimal: the compositor plus only what the stock config's
-  # default keybinds actually invoke. A bar, notifications, a lock screen,
-  # screenshots and a clipboard manager are all one line each — add them when
-  # you want them rather than inheriting someone else's desktop.
+  # Deliberately minimal: the compositor plus only what the config's keybinds
+  # actually invoke. A wallpaper daemon, clipboard history and theming are all
+  # one line each — add them when you want them rather than inheriting someone
+  # else's desktop.
   ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     hyprland
     fuzzel         # $menu — SUPER+R
@@ -92,6 +92,10 @@ in
     waybar         # status bar, autostarted from hyprland.lua
     mako           # notification daemon, D-Bus activated
     libnotify      # notify-send, for testing mako
+
+    grim           # screenshot capture — Print
+    slurp          # region picker, feeds grim on Print
+    wl-clipboard   # wl-copy, the second half of the screenshot pipe
   ];
 
   # rust-analyzer (installed via Mason) needs the std library source to provide

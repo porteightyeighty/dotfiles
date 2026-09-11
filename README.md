@@ -85,9 +85,14 @@ diff "$(dirname "$(readlink -f "$(command -v Hyprland)")")/../share/hypr/hyprlan
      ~/dotfiles/dot-config/hypr/hyprland.lua
 ```
 
-Everything beyond that — bar, notifications, lock screen, wallpaper,
-screenshots, clipboard history, theming — is deliberately absent. Add each
-when you actually want it: a line in `home.packages` and a few in the config.
+A bar (waybar), notifications (mako) and screenshots (grim + slurp) have since
+been added on top. Everything beyond that — wallpaper,
+clipboard history, theming — is deliberately absent. A **lock screen** is the
+one piece that cannot come from nix: PAM's `pam_unix` verifies passwords through
+the setuid-root `unix_chkpwd` helper, and the nix store cannot carry a setuid
+bit, so a nix-built locker (hyprlock included) rejects every password. Install
+one from `dnf` — `swaylock` — so it links Fedora's libpam and its setuid helper. Add each when you actually
+want it: a line in `home.packages` and a few in the config.
 
 **Lua, not `hyprland.conf`.** As of 0.56 Hyprland looks for `hyprland.lua`
 first and only falls back to the legacy hyprlang `.conf` parser; the legacy
