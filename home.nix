@@ -92,6 +92,7 @@ in
     cliphist       # clipboard history — SUPER+SHIFT+V
 
     hypridle       # idle ladder: dim, lock, DPMS off, suspend
+    hyprshutdown   # graceful session exit — SUPER+M prefers it over dsp.exit()
 
     networkmanagerapplet # nm-applet — wifi picker in waybar's tray
     blueman              # blueman-applet — bluetooth, same tray
