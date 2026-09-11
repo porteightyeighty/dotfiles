@@ -340,6 +340,33 @@ in
   # fontconfig covering nix-installed fonts, so GUI apps resolve them by name.
   fonts.fontconfig.enable = true;
 
+  # GTK apps (portal file dialogs, nautilus) and swayosd, which has no colours
+  # of its own beyond style.css and otherwise renders light against everything
+  # else. No Tokyo Night GTK theme exists any more — both nixpkgs ports were
+  # removed with gtk-engine-murrine — so adw-gtk3-dark plus prefer-dark.
+  gtk = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    enable = true;
+
+    # libadwaita (GTK4) follows color-scheme and ignores prefer-dark.
+    colorScheme = "dark";
+
+    theme       = { name = "adw-gtk3-dark";            package = pkgs.adw-gtk3; };
+    iconTheme   = { name = "Papirus-Dark";             package = pkgs.papirus-icon-theme; };
+    cursorTheme = { name = "Bibata-Modern-Classic";    package = pkgs.bibata-cursors; size = 24; };
+
+    # settings.ini, so this works without dconf.
+    gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
+    gtk4.extraConfig.gtk-application-prefer-dark-theme = 1;
+
+    # home-manager writes the enum's ordinal (2); GTK's settings.ini parser
+    # wants the nick, and warns on every GTK4 app start otherwise.
+    gtk4.extraConfig.gtk-interface-color-scheme = "dark";
+
+    # Defaults to null upstream now; adw-gtk3 does ship gtk-4.0 assets, so keep
+    # GTK4 pointed at it deliberately rather than by deprecated default.
+    gtk4.theme = { name = "adw-gtk3-dark"; package = pkgs.adw-gtk3; };
+  };
+
   # Portals: screenshare, file pickers, xdg-open. From nix so the hyprland
   # backend matches the compositor — Fedora's is built against the 0.4x series.
   xdg.portal = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
@@ -375,5 +402,11 @@ in
   };
   xdg.configFile."swaylock" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-config/swaylock";
+  };
+  xdg.configFile."swayosd" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = link "dot-config/swayosd";
+  };
+  xdg.configFile."fuzzel" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = link "dot-config/fuzzel";
   };
 }

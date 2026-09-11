@@ -41,17 +41,28 @@ Roughly ordered by payoff.
 
 ## Theming
 
-The biggest structural difference. Our colours are hardcoded in four
-hand-synced places: the border gradient in `hypr/modules/looknfeel.lua`,
-`waybar/style.css`, `mako/config`, `swaylock/config`. Omarchy renders
-`default/themed/*.tpl` per theme into `~/.config/omarchy/current/theme/`, which
-every component sources — one switch restyles Hyprland, waybar, mako, hyprlock,
-btop, the terminal and Chromium together.
+Partly done. One palette (`#18181c` / `#d8d8d8` with Tokyo Night accents) now
+covers waybar, mako, swaylock, fuzzel, swayosd and the Hyprland border
+gradient, and `gtk.*` in `home.nix` sets adw-gtk3-dark + Papirus + Bibata.
+Ghostty is deliberately left on Dracula+.
 
-The whole machinery is overkill here. The cheap version: one palette file (Nix
-attrset or Lua table) that `home.nix` substitutes into the four consumers at
-switch time. That would also cover the unmanaged GTK/cursor/icon theming
-(home-manager's `gtk.*` is unused; the system is stock Adwaita).
+What's still open is the structural half. Those colours are hardcoded in six
+hand-synced files. Omarchy renders `default/themed/*.tpl` per theme into
+`~/.config/omarchy/current/theme/`, which every component sources — one switch
+restyles Hyprland, waybar, mako, hyprlock, btop, the terminal and Chromium
+together.
+
+That machinery is overkill here, and the cheap version — one palette file that
+`home.nix` substitutes in at switch time — costs the consumers their
+out-of-store symlinks, which is the property that makes tweaking them
+pleasant. A shared `colors.css` via `@define-color` would cover waybar and
+swayosd without generation, but they are GTK3 and GTK4 respectively, and it
+would still leave mako, swaylock, fuzzel and Lua out.
+
+[stylix](https://github.com/danth/stylix) is the off-the-shelf answer if the
+sync cost ever outweighs live editing: one base16 scheme, or a wallpaper it
+derives a palette from, generating all of the above. Per-target toggles mean it
+could own GTK/cursor/icons/fonts while waybar and mako stay hand-written.
 
 ## Window rules worth revisiting
 

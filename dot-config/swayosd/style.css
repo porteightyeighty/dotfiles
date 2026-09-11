@@ -1,0 +1,56 @@
+/* GTK4 CSS. The nix package ships no system stylesheet, so this file is the
+ * whole look, not an override — ported from upstream data/style/style.scss
+ * (flattened; GTK4 CSS has no nesting). swayosd has no reload: restart the
+ * server to apply. */
+
+window#osd {
+  border-radius: 999px;
+  border: none;
+  background: rgba(24, 24, 28, 0.92);
+}
+
+#container {
+  margin: 16px;
+}
+
+image,
+label {
+  color: #d8d8d8;
+}
+
+progressbar:disabled,
+image:disabled {
+  opacity: 0.5;
+}
+
+progressbar,
+segmentedprogress {
+  min-height: 6px;
+  border-radius: 999px;
+  background: transparent;
+  border: none;
+}
+
+trough,
+segment {
+  min-height: inherit;
+  border-radius: inherit;
+  border: none;
+  background: rgba(122, 162, 247, 0.3);
+}
+
+progress,
+segment.active {
+  min-height: inherit;
+  border-radius: inherit;
+  border: none;
+  background: #7aa2f7;
+}
+
+segment {
+  margin-left: 8px;
+}
+
+segment:first-child {
+  margin-left: 0;
+}

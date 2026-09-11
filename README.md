@@ -85,9 +85,14 @@ A bar (waybar), notifications (mako), screenshots (grim + slurp), an idle
 ladder (hypridle + swaylock), clipboard history (cliphist, `SUPER+SHIFT+V`), an
 OSD for the media keys (swayosd) and a wallpaper (swaybg — drop an image at
 `~/Pictures/Wallpapers/current`, otherwise a flat colour) sit on top, with
-network and bluetooth managed from waybar's tray (nm-applet, blueman). Theming
-is deliberately absent; `docs/hyprland-backlog.md` records what else was
-considered and skipped.
+network and bluetooth managed from waybar's tray (nm-applet, blueman).
+
+One palette runs across the lot — `#18181c` background, `#d8d8d8` text, Tokyo
+Night accents — hand-synced across `waybar/style.css`, `mako/config`,
+`swaylock/config`, `fuzzel/fuzzel.ini`, `swayosd/style.css` and the border
+gradient in `hypr/modules/looknfeel.lua`. GTK apps (the portal file dialogs,
+nautilus) are themed from `gtk.*` in `home.nix`. `docs/hyprland-backlog.md`
+records what else was considered and skipped.
 
 **The lock screen is the one piece that cannot come from nix.** PAM's
 `pam_unix` verifies passwords through the setuid-root `unix_chkpwd` helper, and

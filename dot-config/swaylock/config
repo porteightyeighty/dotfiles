@@ -13,29 +13,29 @@ indicator-thickness=8
 indicator-caps-lock
 
 # Not pure black — that reads as "screen off".
-color=1a1a1a
+color=18181c
 
-# Matches the compositor's active-border gradient in hyprland.lua.
-ring-color=33ccff
-ring-ver-color=00ff99
-ring-wrong-color=ff5555
-ring-clear-color=f0c674
+# Matches the compositor's active-border gradient in modules/looknfeel.lua.
+ring-color=7aa2f7
+ring-ver-color=9ece6a
+ring-wrong-color=f7768e
+ring-clear-color=e0af68
 
-inside-color=1a1a1acc
-inside-ver-color=1a1a1acc
-inside-wrong-color=1a1a1acc
-inside-clear-color=1a1a1acc
+inside-color=18181ccc
+inside-ver-color=18181ccc
+inside-wrong-color=18181ccc
+inside-clear-color=18181ccc
 
 line-uses-ring
 
-key-hl-color=00ff99
-bs-hl-color=ff5555
+key-hl-color=9ece6a
+bs-hl-color=f7768e
 separator-color=00000000
 
-text-color=e0e0e0
-text-ver-color=00ff99
-text-wrong-color=ff5555
-text-clear-color=f0c674
+text-color=d8d8d8
+text-ver-color=9ece6a
+text-wrong-color=f7768e
+text-clear-color=e0af68
 
 font=MonaspiceAr Nerd Font
 font-size=16
