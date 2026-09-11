@@ -45,10 +45,13 @@ local menu        = "fuzzel"
 
 -- Autostart necessary processes (like notifications daemons, status bars, etc.)
 --
--- These run on every compositor start. All four handle being started twice
--- gracefully — waybar exits if another instance holds the layer-shell surface,
--- mako and the two tray apps exit if another already owns their D-Bus name —
--- so a stray restart is harmless rather than a duplicate.
+-- These run on every compositor start. The first four handle being started
+-- twice gracefully — waybar exits if another instance holds the layer-shell
+-- surface, mako and the two tray apps exit if another already owns their
+-- D-Bus name — so a stray restart is harmless rather than a duplicate.
+--
+-- hypridle is the exception: nothing stops a second copy, and two copies means
+-- two sets of idle timers firing independently, so it gets an explicit guard.
 --
 -- 1Password and Mullvad live in ~/.config/autostart as XDG .desktop entries,
 -- which GNOME honours and bare Hyprland does not — there is no XDG autostart
@@ -62,6 +65,7 @@ local menu        = "fuzzel"
 hl.on("hyprland.start", function ()
   hl.exec_cmd("waybar")
   hl.exec_cmd("mako")
+  hl.exec_cmd("pidof hypridle >/dev/null || hypridle")
   hl.exec_cmd("/opt/1Password/1password --silent")
   -- Quoted: exec_cmd goes through a shell and the path contains a space.
   hl.exec_cmd("'/opt/Mullvad VPN/mullvad-vpn'")
@@ -324,11 +328,15 @@ end
 hl.bind("Print",           screenshot('-g "$(slurp)"')) -- region select
 hl.bind("SHIFT + Print",   screenshot(""))              -- whole output
 
--- No lock-screen bind. nix-built lockers can't authenticate here: PAM's
--- pam_unix shells out to unix_chkpwd to read /etc/shadow, and that helper has
--- to be setuid root — which the nix store cannot express, so every password is
--- rejected. A locker from dnf (swaylock) links Fedora's libpam and its setuid
--- /usr/sbin/unix_chkpwd, and is the way to add one later.
+-- Lock. Goes through logind rather than running swaylock directly, so this
+-- bind, the idle timer and lid-close all take the same path — hypridle.conf's
+-- lock_cmd is the single place the locker is named.
+--
+-- That locker is swaylock from dnf, not nix: pam_unix shells out to
+-- unix_chkpwd to read /etc/shadow and that helper must be setuid root, which
+-- the nix store cannot express, so a nix-built locker (hyprlock included)
+-- rejects every correct password.
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
 
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })

@@ -14,6 +14,15 @@ set -euo pipefail
 # xdg-user-dirs ship with a Fedora Workstation install, so this is a no-op
 # there — it's here for a minimal/netinstall base.
 #
+# swaylock is the one desktop package that CANNOT come from nix, and the reason
+# is worth keeping here so nobody "tidies" it into home.packages: PAM's
+# pam_unix verifies passwords by shelling out to unix_chkpwd, which has to be
+# setuid root to read /etc/shadow. The nix store cannot carry a setuid bit, so
+# a nix-built locker — hyprlock included — rejects every correct password. The
+# dnf build links Fedora's libpam and its setuid helper, and ships
+# /etc/pam.d/swaylock, so it needs no further PAM setup. hypridle drives it;
+# that half is a normal nix package in home.nix.
+#
 # Note there is deliberately NO polkit agent: the stock hyprland.lua starts
 # nothing at login. When you hit an app that needs to prompt for privileges,
 # add one then — `mate-polkit` from Fedora, or `hyprpolkitagent` from nixpkgs,
@@ -23,6 +32,7 @@ SYSTEM_PKGS=(
   pipewire
   wireplumber
   xdg-user-dirs
+  swaylock       # lock screen — see the PAM note above
 )
 
 echo "==> Installing system packages"
