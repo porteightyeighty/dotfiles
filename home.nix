@@ -89,6 +89,7 @@ in
     grim           # screenshot capture — Print
     slurp          # region picker, feeds grim on Print
     wl-clipboard   # wl-copy, the second half of the screenshot pipe
+    cliphist       # clipboard history — SUPER+SHIFT+V
 
     hypridle       # idle ladder: dim, lock, DPMS off, suspend
     hyprpolkitagent # privilege prompts, autostarted from hyprland.lua

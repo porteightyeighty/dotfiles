@@ -83,9 +83,10 @@ diff "$(dirname "$(readlink -f "$(command -v Hyprland)")")/../share/hypr/hyprlan
      ~/dotfiles/dot-config/hypr/hyprland.lua
 ```
 
-A bar (waybar), notifications (mako), screenshots (grim + slurp) and an idle
-ladder (hypridle + swaylock) have since been added on top. Everything beyond
-that — wallpaper, clipboard history, theming — is deliberately absent.
+A bar (waybar), notifications (mako), screenshots (grim + slurp), an idle
+ladder (hypridle + swaylock) and clipboard history (cliphist, `SUPER+SHIFT+V`)
+have since been added on top. Everything beyond that — wallpaper, theming — is
+deliberately absent.
 
 **The lock screen is the one piece that cannot come from nix.** PAM's
 `pam_unix` verifies passwords through the setuid-root `unix_chkpwd` helper, and

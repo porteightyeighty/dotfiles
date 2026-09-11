@@ -41,13 +41,17 @@ local menu        = "fuzzel"
 
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 
--- Autostart. waybar, mako and the tray apps self-deduplicate; hypridle and
--- hyprpolkitagent do not, so both are guarded.
+-- Autostart. waybar, mako and the tray apps self-deduplicate; hypridle,
+-- hyprpolkitagent and the clipboard watchers do not, so those are guarded.
 --
 -- The polkit guard can't use pidof (nix wraps the binary and comm truncates to
 -- ".hyprpolkitagen") nor pgrep -f (which matches the guard's own command line),
 -- hence the comm pattern accepting both spellings. Its path is spelled out
 -- because the package installs to libexec, not bin.
+--
+-- The clipboard watchers take one guard between them: pgrep -f would match the
+-- guard's own command line, so it matches comm instead, which can't tell the
+-- two apart.
 --
 -- 1Password and Mullvad are XDG autostart entries, which bare Hyprland has no
 -- implementation for. Both want waybar's tray, so they start after it.
@@ -57,6 +61,7 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("mako")
   hl.exec_cmd("pidof hypridle >/dev/null || hypridle")
   hl.exec_cmd("pgrep -x '[.]?hyprpolkitagen[t]?' >/dev/null || $HOME/.nix-profile/libexec/hyprpolkitagent")
+  hl.exec_cmd("pgrep -x wl-paste >/dev/null || { wl-paste --type text --watch cliphist store & wl-paste --type image --watch cliphist store & }")
   hl.exec_cmd("/opt/1Password/1password --silent")
   -- Quoted: exec_cmd goes through a shell and the path contains a space.
   hl.exec_cmd("'/opt/Mullvad VPN/mullvad-vpn'")
@@ -362,6 +367,10 @@ end
 
 hl.bind("Print",           screenshot('-g "$(slurp)"')) -- region select
 hl.bind("SHIFT + Print",   screenshot(""))              -- whole output
+
+-- Clipboard history. SUPER+V is float-toggle, so the picker is shifted.
+hl.bind(mainMod .. " + SHIFT + V",
+        hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"))
 
 -- Lock via logind, so this bind, the idle timer and lid-close share one path;
 -- hypridle.conf's lock_cmd is the only place the locker is named. CTRL because
