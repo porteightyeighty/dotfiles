@@ -142,7 +142,6 @@ in
   programs.tmux = {
     enable = true;
     prefix = "C-b";
-    renumberWindows = true;
     plugins = with pkgs.tmuxPlugins; [
       sensible
       vim-tmux-navigator
@@ -174,6 +173,7 @@ in
     # to Ghostty (inline Jupyter/molten plots).
     extraConfig = ''
       set -gq allow-passthrough on
+      set -g renumber-windows on
       set -g visual-activity off
       set -g mode-keys vi
       # Active pane marked by a title bar tmux draws itself, so apps that paint
