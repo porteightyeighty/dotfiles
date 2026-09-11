@@ -98,6 +98,7 @@ in
     wl-clipboard   # wl-copy, the second half of the screenshot pipe
 
     hypridle       # idle ladder: dim, lock, DPMS off, suspend
+    hyprpolkitagent # privilege prompts — see the autostart note in hyprland.lua
     # The locker itself (swaylock) is a dnf package, not a nix one — pam_unix
     # needs the setuid-root unix_chkpwd helper and the store cannot carry
     # setuid. See scripts/fedora-bootstrap.sh.

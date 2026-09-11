@@ -45,13 +45,34 @@ local menu        = "fuzzel"
 
 -- Autostart necessary processes (like notifications daemons, status bars, etc.)
 --
--- These run on every compositor start. The first four handle being started
--- twice gracefully — waybar exits if another instance holds the layer-shell
--- surface, mako and the two tray apps exit if another already owns their
--- D-Bus name — so a stray restart is harmless rather than a duplicate.
+-- These run on every compositor start. waybar, mako and the two tray apps
+-- handle being started twice gracefully — waybar exits if another instance
+-- holds the layer-shell surface, the other three exit if another already owns
+-- their D-Bus name — so a stray restart is harmless rather than a duplicate.
 --
--- hypridle is the exception: nothing stops a second copy, and two copies means
--- two sets of idle timers firing independently, so it gets an explicit guard.
+-- hypridle and hyprpolkitagent do NOT self-deduplicate; both were checked by
+-- starting a second copy, and both times two processes sat there side by side.
+-- For hypridle that means two independent sets of idle timers. So both get an
+-- explicit guard.
+--
+-- The guards are not spelled the same way, and the difference matters.
+-- `pidof hypridle` is fine — the name is short and the binary unwrapped.
+-- hyprpolkitagent is neither: nix wraps it, and Linux truncates a process's
+-- comm to 15 characters, so it appears as ".hyprpolkitagen" and plain
+-- `pidof hyprpolkitagent` never matches.
+--
+-- The obvious fix, `pgrep -f`, is worse than useless here: the guard's own
+-- shell command line contains the string it searches for, so it always finds
+-- itself, always concludes the agent is running, and never starts it. Matching
+-- against comm instead sidesteps that entirely. The pattern accepts both the
+-- wrapped and unwrapped spellings so it keeps working if nix stops wrapping.
+--
+-- hyprpolkitagent is what puts a password prompt on screen when something
+-- wants privileges (pkexec, gnome-disks, firmware updates). Without an agent
+-- running, those requests fail with no dialog and often no error at all.
+-- The path is spelled out to libexec on purpose: the package installs the
+-- binary there rather than in bin, so a bare name does not resolve on PATH.
+-- ~/.nix-profile rather than a store path, so it survives a generation bump.
 --
 -- 1Password and Mullvad live in ~/.config/autostart as XDG .desktop entries,
 -- which GNOME honours and bare Hyprland does not — there is no XDG autostart
@@ -66,6 +87,7 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("waybar")
   hl.exec_cmd("mako")
   hl.exec_cmd("pidof hypridle >/dev/null || hypridle")
+  hl.exec_cmd("pgrep -x '[.]?hyprpolkitagen[t]?' >/dev/null || $HOME/.nix-profile/libexec/hyprpolkitagent")
   hl.exec_cmd("/opt/1Password/1password --silent")
   -- Quoted: exec_cmd goes through a shell and the path contains a space.
   hl.exec_cmd("'/opt/Mullvad VPN/mullvad-vpn'")

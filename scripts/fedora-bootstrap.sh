@@ -23,11 +23,10 @@ set -euo pipefail
 # /etc/pam.d/swaylock, so it needs no further PAM setup. hypridle drives it;
 # that half is a normal nix package in home.nix.
 #
-# Note there is deliberately NO polkit agent: the stock hyprland.lua starts
-# nothing at login. When you hit an app that needs to prompt for privileges,
-# add one then — `mate-polkit` from Fedora, or `hyprpolkitagent` from nixpkgs,
-# plus an autostart line in the config. (Fedora retired `polkit-gnome` in F43,
-# same as it retired `hyprland`.)
+# The polkit agent is NOT here — it is hyprpolkitagent from nixpkgs, autostarted
+# from hyprland.lua. Fedora retired `polkit-gnome` in F43, same as it retired
+# `hyprland`, and `mate-polkit` would be the dnf alternative if the nix one ever
+# stops working.
 SYSTEM_PKGS=(
   pipewire
   wireplumber
