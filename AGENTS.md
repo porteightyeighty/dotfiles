@@ -16,10 +16,15 @@ no tests, no CI — verification is running the switch.
 ## Hybrid config model
 
 - **Live symlinked config** (edit in repo → takes effect immediately, no switch):
-  `dot-config/{nvim,ghostty,yazi,hypr,waybar,mako,fuzzel,swayosd,themes}` and
+  `dot-config/{nvim,foot,ghostty,yazi,hypr,waybar,mako,fuzzel,swayosd,themes}` and
   `dot-config/swaylock/swaylock.base` (via `xdg.configFile."name".source = link`),
   `dot-local/bin/*` (`~/.local/bin`), and `dot-zshrc` (sourced by the generated
-  `~/.zshrc`).
+  `~/.zshrc`). The terminal config is platform-gated: `foot` is linked on Linux,
+  `ghostty` on macOS (see `xdg.configFile` in `home.nix`).
+- **Gating off a link leaves a stale symlink**: home-manager only cleans dead
+  links, and an out-of-store link still resolves through the old generation, so
+  `~/.config/foo` survives a switch after you drop its `home.nix` entry. `rm` it
+  by hand (seen when ghostty moved to Darwin-only).
 - **Declared via home-manager modules** (edit → needs switch): git, tmux,
   starship, zsh, packages, gtk, xdg.portal, activation blocks.
 - **Adding a new symlinked config is two steps**: create `dot-config/foo/` or
@@ -45,9 +50,10 @@ no tests, no CI — verification is running the switch.
   `~/.config/swaylock/config` is *generated* by `theme-set` (base + theme). Edit
   the base, never the generated file.
 - **Themes**: `dot-config/themes/<name>/` must contain `palette.css`,
-  `palette.lua`, `mako.conf`, `fuzzel.conf`, `swaylock.conf`, `background`
-  (+ optional `btop.theme`, `wallpaper`). `theme-set` validates these and
-  repoints `~/.config/theme/current`; no home.nix change needed.
+  `palette.lua`, `mako.conf`, `fuzzel.conf`, `foot.ini`, `swaylock.conf`,
+  `background` (+ optional `btop.theme`, `wallpaper`). `theme-set` validates
+  these and repoints `~/.config/theme/current`; no home.nix change needed.
+  foot reads its colours only at startup, so a switch affects new windows.
 - **swaylock and mate-polkit come from dnf, not nix** (`scripts/fedora-bootstrap.sh`):
   a setuid PAM helper cannot exist in the store, so a nix-built locker rejects
   every correct password. Don't move them into `home.packages`.

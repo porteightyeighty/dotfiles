@@ -6,7 +6,8 @@ It's a **hybrid** setup:
 
 - **Native home-manager modules** for simple/standalone tools (`git`, `tmux`).
 - **Symlinked configs** for everything that's edited often (`nvim`, `yazi`,
-  `ghostty`, `zsh`). These are out-of-store symlinks back
+  `zsh`, and the terminal — `foot` on Linux, `ghostty` on macOS). These are
+  out-of-store symlinks back
   into this repo, so edits take effect immediately — no rebuild required.
 - CLI tools come from nix (`home.packages`); language runtimes stay on their own
   managers (`nvm`, `rbenv`, `sdkman`); GUI apps stay on Homebrew casks.
@@ -118,7 +119,7 @@ runtime, so a switch is a symlink repoint plus a reload, with no `hms`:
 
 GTK apps (the portal file dialogs, nautilus) are pinned to adw-gtk3-dark by
 `gtk.*` in `home.nix`, deliberately outside the switch — see the backlog for
-why. Ghostty and nvim keep their own themes.
+why. Ghostty (macOS) and nvim keep their own themes.
 
 Adding a theme means copying a directory in `dot-config/themes/` and editing
 six small files. `docs/hyprland-backlog.md` records what was considered and
@@ -165,7 +166,8 @@ and run `~/.local/bin/hyprland-session`.
 
 - **GUI apps / casks** are *not* managed here (macOS: Homebrew casks like `ghostty`,
   `raycast`, `hiddenbar`; Linux: your distro's package manager). CLI formulae that
-  nix now provides can be uninstalled by whichever account owns Homebrew.
+  nix now provides can be uninstalled by whichever account owns Homebrew. On Linux
+  the terminal is nix-provided `foot`; on macOS it's the `ghostty` cask.
 - **Neovim LSPs/formatters** are managed by Mason inside nvim, not nix.
 - `--impure` is required on every switch because the username is read from the
   environment.

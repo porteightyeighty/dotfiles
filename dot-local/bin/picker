@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Launch-or-focus a picker TUI in a floating ghostty window. If a window with
-# the picker's title already exists, focus it; otherwise spawn one. The title
-# is set via `ghostty +new-window --title`, which the Hyprland float rule in
-# windows.lua and the focus check below both match on.
+# Launch-or-focus a picker TUI in a floating foot window. If a window with the
+# picker's app-id already exists, focus it; otherwise spawn one. The app-id is
+# set via `foot --app-id`, which the Hyprland float rule in windows.lua and the
+# focus check below both match on. (app-id, not title: a TUI may rewrite its
+# window title at runtime.)
 set -euo pipefail
 
 name="${1:-}"
@@ -12,8 +13,8 @@ case "$name" in
 esac
 
 if command -v hyprctl >/dev/null 2>&1 && \
-   hyprctl clients -j 2>/dev/null | jq -e --arg t "$name" 'any(.[]; .title == $t)' >/dev/null; then
-  hyprctl eval -- "hl.dispatch(hl.dsp.focus({ window = \"title:^$name$\" }))"
+   hyprctl clients -j 2>/dev/null | jq -e --arg c "$name" 'any(.[]; .class == $c)' >/dev/null; then
+  hyprctl eval -- "hl.dispatch(hl.dsp.focus({ window = \"class:^$name$\" }))"
 else
-  exec ghostty +new-window --title="$name" -e "$name"
+  exec foot --title="$name" --app-id="$name" -e "$name"
 fi

@@ -45,6 +45,7 @@ in
     neovim
     tree-sitter
     python3
+    opencode
 
     nodejs_24
     prettier
@@ -77,6 +78,7 @@ in
   # minimal — only what the config's keybinds actually invoke.
   ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     hyprland
+    foot           # Wayland terminal — SUPER+Q, fuzzel, picker. macOS keeps ghostty.
     fuzzel         # $menu — SUPER+R
     brightnessctl  # XF86MonBrightness binds
     playerctl      # XF86Audio{Next,Prev,Play} binds
@@ -408,8 +410,17 @@ in
   home.file.".npmrc".source = link "dot-npmrc";
 
   xdg.configFile."nvim".source = link "dot-config/nvim";
-  xdg.configFile."ghostty".source = link "dot-config/ghostty";
   xdg.configFile."yazi".source = link "dot-config/yazi";
+
+  # Terminal is platform-gated: foot on Linux/Wayland, ghostty on macOS. The
+  # ghostty config carries macOS-only options (macos-option-as-alt), so it is
+  # not linked on Linux.
+  xdg.configFile."foot" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = link "dot-config/foot";
+  };
+  xdg.configFile."ghostty" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    source = link "dot-config/ghostty";
+  };
 
   xdg.configFile."hypr" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-config/hypr";

@@ -3,8 +3,8 @@
 ---------------------
 
 -- Set programs that you use
-local terminal    = "ghostty"
-local fileManager = "ghostty -e yazi"
+local terminal    = "foot"
+local fileManager = "foot -e yazi"
 local menu        = "fuzzel"
 
 
@@ -15,7 +15,7 @@ local menu        = "fuzzel"
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal), { description = "Terminal (ghostty)" })
+hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal), { description = "Terminal (foot)" })
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close(), { description = "Close window" })
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"), { description = "Exit Hyprland" })

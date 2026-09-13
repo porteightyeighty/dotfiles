@@ -32,7 +32,7 @@ fi
 
 # Every consumer reads one of these; a half-built theme would leave the desktop
 # in a mixed state, so check before touching the symlink.
-for f in palette.css palette.lua mako.conf fuzzel.conf swaylock.conf background; do
+for f in palette.css palette.lua mako.conf fuzzel.conf foot.ini swaylock.conf background; do
   [ -f "$DIR/$f" ] || { echo "theme-set: '$THEME' is missing $f" >&2; exit 1; }
 done
 

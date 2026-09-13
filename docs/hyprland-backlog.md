@@ -16,6 +16,8 @@ Roughly ordered by payoff.
   Wayland's fast scrolling.
 - **Per-terminal scroll speed:** `windowrule = match:class com.mitchellh.ghostty,
   scroll_touchpad 0.2`. Ghostty specifically scrolls far too fast by default.
+  Moot on Linux now that the terminal is foot; only relevant if ghostty is
+  reinstated there.
 - **Wayland env forcing** (`default/hypr/envs.conf`) — we set none of
   `GDK_BACKEND=wayland,x11,*`, `QT_QPA_PLATFORM=wayland;xcb`,
   `MOZ_ENABLE_WAYLAND=1`, `ELECTRON_OZONE_PLATFORM_HINT=wayland`,
@@ -52,9 +54,10 @@ Still open:
   every theme. Wiring it into `theme-set` would mean runtime `gsettings` writes
   that the next `hms` silently reverts. The visible cost is `rose-pine-dawn`:
   a light bar against dark GTK file dialogs.
-- **Ghostty and nvim are not themed by it**, deliberately. nvim happens to match
-  the default anyway — it is already on `rose-pine-main`, and its `<leader>tt`
-  toggle mirrors `rose-pine` / `rose-pine-dawn`. Ghostty stays on Dracula+.
+- **Ghostty (macOS) and nvim are not themed by it**, deliberately. nvim happens
+  to match the default anyway — it is already on `rose-pine-main`, and its
+  `<leader>tt` toggle mirrors `rose-pine` / `rose-pine-dawn`. Ghostty stays on
+  Dracula+.
 - **Adding a theme means writing six files by hand.** Fine for now; if it starts
   to grate, generate them from one palette table.
 - **No wallpapers ship.** Every theme falls back to its flat `background`
@@ -142,5 +145,6 @@ can't match that, but it does take a config for font, width, colours and
 
 - ~~`config.ghostty` is not read~~ — wrong, checked 2026-09-11. Ghostty 1.3.1's
   default config path *is* `$XDG_CONFIG_HOME/ghostty/config.ghostty`, and
-  `ghostty +show-config` confirms `theme = Dracula+` is live.
+  `ghostty +show-config` confirms `theme = Dracula+` is live. (Config is now
+  Darwin-only; Linux uses foot.)
 - `~/.config/alacritty` is a broken symlink into the repo; the target is gone.

@@ -53,11 +53,11 @@ hl.window_rule({
 })
 
 -- Picker TUIs (wifitui, bluetui) launched by `~/.local/bin/picker` into a
--- ghostty window titled with the tool's name. Float and center them so they
--- read as overlays rather than tiling.
+-- foot window with an app-id set to the tool's name. Float and center them so
+-- they read as overlays rather than tiling.
 hl.window_rule({
     name  = "picker-tuis",
-    match = { title = "^(wifitui|bluetui)$" },
+    match = { class = "^(wifitui|bluetui)$" },
 
     float  = true,
     center = true,
