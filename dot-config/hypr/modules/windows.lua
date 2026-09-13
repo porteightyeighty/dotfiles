@@ -52,6 +52,18 @@ hl.window_rule({
     border_size       = 0,
 })
 
+-- Picker TUIs (wifitui, bluetui) launched by `~/.local/bin/picker` into a
+-- ghostty window titled with the tool's name. Float and center them so they
+-- read as overlays rather than tiling.
+hl.window_rule({
+    name  = "picker-tuis",
+    match = { title = "^(wifitui|bluetui)$" },
+
+    float  = true,
+    center = true,
+    size   = { 900, 600 },
+})
+
 -- File choosers open as ordinary toplevels under the GTK portal, so they take a
 -- tile without this.
 hl.window_rule({

@@ -43,8 +43,18 @@ window#waybar {
 #backlight,
 #pulseaudio,
 #battery,
-#clock {
+#clock,
+#network,
+#bluetooth {
   padding: 0 6px;
+}
+
+#network.disconnected {
+  color: @warn;
+}
+
+#bluetooth.off {
+  color: @fg-dim;
 }
 
 #clock {

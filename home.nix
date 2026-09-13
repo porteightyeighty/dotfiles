@@ -96,8 +96,8 @@ in
     hypridle       # idle ladder: dim, lock, DPMS off, suspend
     hyprshutdown   # graceful session exit — SUPER+M prefers it over dsp.exit()
 
-    networkmanagerapplet # nm-applet — wifi picker in waybar's tray
-    blueman              # blueman-applet — bluetooth, same tray
+    wifitui            # NM wifi picker TUI — SUPER+CTRL+W, waybar network module
+    bluetui            # Bluetooth picker TUI — SUPER+CTRL+B, waybar bluetooth module
     # swaylock and mate-polkit come from dnf, not nix — both need a setuid PAM
     # helper. See scripts/fedora-bootstrap.sh.
   ];
@@ -400,6 +400,9 @@ in
   };
   home.file.".local/bin/hypr-bindings" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-local/bin/hypr-bindings";
+  };
+  home.file.".local/bin/picker" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = link "dot-local/bin/picker";
   };
   home.file.".gitignore_global".source = link "dot-gitignore_global";
   home.file.".npmrc".source = link "dot-npmrc";

@@ -7,7 +7,7 @@
 
   "modules-left": ["hyprland/workspaces", "hyprland/submap"],
   "modules-center": ["hyprland/window"],
-  "modules-right": ["tray", "backlight", "pulseaudio", "battery", "clock"],
+  "modules-right": ["tray", "network", "bluetooth", "backlight", "pulseaudio", "battery", "clock"],
 
   "hyprland/workspaces": {
     "on-click": "activate",
@@ -21,6 +21,31 @@
 
   "tray": {
     "spacing": 10
+  },
+
+  "network": {
+    "interval": 10,
+    "format-wifi": "{icon}",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰤮",
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "tooltip-format-wifi": "Wi-Fi: {essid} ({signalStrength}%)",
+    "tooltip-format-ethernet": "Ethernet: {ifname}",
+    "tooltip-format-disconnected": "No connection",
+    "on-click": "picker wifitui"
+  },
+
+  "bluetooth": {
+    "format": "󰂲",
+    "format-on": "󰂲",
+    "format-off": "󰂲",
+    "format-disabled": "󰂲",
+    "format-connected": "󰂯",
+    "tooltip-format-on": "Bluetooth on, no devices connected",
+    "tooltip-format-off": "Bluetooth off",
+    "tooltip-format-connected": "{controller_alias}\n{num_connections} connected\n\n{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}",
+    "on-click": "picker bluetui"
   },
 
   "backlight": {

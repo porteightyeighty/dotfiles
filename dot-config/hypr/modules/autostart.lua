@@ -38,10 +38,9 @@ hl.on("hyprland.start", function ()
               "if [ -f \"$T/wallpaper\" ]; then swaybg -m fill -i \"$T/wallpaper\"; " ..
               "else swaybg -c \"$(cat \"$T/background\" 2>/dev/null || echo '#191724')\"; fi; }")
 
-  -- --indicator picks the StatusNotifierItem backend waybar speaks; the XEmbed
-  -- default shows nothing under Wayland.
-  hl.exec_cmd("nm-applet --indicator")
-  hl.exec_cmd("blueman-applet")
+  -- 1Password and Mullvad are XDG autostart entries, which bare Hyprland has no
+  -- implementation for. Both want waybar's tray, so they start after it.
+  -- 1Password also holds the SSH agent socket git signs commits with.
   hl.exec_cmd("/opt/1Password/1password --silent")
   -- Quoted: exec_cmd goes through a shell and the path contains a space.
   hl.exec_cmd("'/opt/Mullvad VPN/mullvad-vpn'")

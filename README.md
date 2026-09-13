@@ -84,8 +84,11 @@ file is still a useful reference:
 A bar (waybar), notifications (mako), screenshots (grim + slurp), an idle
 ladder (hypridle + swaylock), clipboard history (cliphist, `SUPER+SHIFT+V`), an
 OSD for the media keys (swayosd) and a wallpaper (swaybg — drop an image at
-`~/Pictures/Wallpapers/current`, otherwise a flat colour) sit on top, with
-network and bluetooth managed from waybar's tray (nm-applet, blueman).
+`~/Pictures/Wallpapers/current`, otherwise a flat colour) sit on top. Network
+and bluetooth are keyboard-driven rather than tray applets: waybar shows their
+status (`network`, `bluetooth`), and `SUPER+CTRL+W` /
+`SUPER+CTRL+B` open floating `wifitui` / `bluetui` pickers (clicking the bar
+icons does too).
 
 ### Theming
 
