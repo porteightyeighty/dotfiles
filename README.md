@@ -85,7 +85,7 @@ file is still a useful reference:
 A bar (waybar), notifications (mako), screenshots (grim + slurp), an idle
 ladder (hypridle + swaylock), clipboard history (cliphist, `SUPER+SHIFT+V`), an
 OSD for the media keys (swayosd) and a wallpaper (swaybg — drop an image at
-`~/Pictures/Wallpapers/current`, otherwise a flat colour) sit on top. Network
+`themes/<name>/wallpaper`, otherwise the theme's `background` colour) sit on top. Network
 and bluetooth are keyboard-driven rather than tray applets: waybar shows their
 status (`network`, `bluetooth`), and `SUPER+CTRL+W` /
 `SUPER+CTRL+B` open floating `wifitui` / `bluetui` pickers (clicking the bar
@@ -93,8 +93,9 @@ icons does too).
 
 ### Theming
 
-One palette drives the lot. Themes live in `dot-config/themes/<name>/`; the
-active one is whatever `~/.config/theme/current` points at.
+One palette drives the lot. Authoring a theme is a `palette.nix` under
+`dot-config/themes/<name>/` (rendered by Nix at `hms`); the active one is
+whatever `~/.config/theme/current` points at.
 
 ```bash
 theme-set                 # list, marking the active one with *
@@ -105,8 +106,7 @@ Shipped: `rose-pine` (default), `rose-pine-moon`, `rose-pine-dawn` (light) and
 `tokyo-night`. The Rosé Pine values come from the upstream `rose-pine/palette`
 repo rather than being eyeballed.
 
-Nothing is generated at build time — every consumer reads the active theme at
-runtime, so a switch is a symlink repoint plus a reload, with no `hms`:
+Generated at build time, selected at runtime; switching needs no rebuild:
 
 | Consumer | Reads it via |
 |---|---|
@@ -121,9 +121,9 @@ GTK apps (the portal file dialogs, nautilus) are pinned to adw-gtk3-dark by
 `gtk.*` in `home.nix`, deliberately outside the switch — see the backlog for
 why. Ghostty (macOS) and nvim keep their own themes.
 
-Adding a theme means copying a directory in `dot-config/themes/` and editing
-six small files. `docs/hyprland-backlog.md` records what was considered and
-skipped.
+Adding a theme is a `palette.nix` (14 colour slots, optional `foot` overrides)
+plus an optional `wallpaper`, then `hms`. `docs/hyprland-backlog.md` records
+what was considered and skipped.
 
 **The lock screen is the one piece that cannot come from nix.** PAM's
 `pam_unix` verifies passwords through the setuid-root `unix_chkpwd` helper, and

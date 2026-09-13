@@ -12,7 +12,7 @@ if handle then
     handle:close()
     theme = dofile(theme_path)
 else
-    theme = { accent = "#c4a7e7", accent_alt = "#9ccfd8", line = "#403d52" }
+    theme = dofile(os.getenv("HOME") .. "/.config/theme/palette.fallback.lua")
 end
 
 -- Hyprland's rgba() wants 8 hex digits and no leading '#'. The parens keep

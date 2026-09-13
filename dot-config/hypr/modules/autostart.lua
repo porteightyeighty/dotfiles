@@ -36,7 +36,7 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("pidof swaybg >/dev/null || " ..
               "{ T=\"$HOME/.config/theme/current\"; " ..
               "if [ -f \"$T/wallpaper\" ]; then swaybg -m fill -i \"$T/wallpaper\"; " ..
-              "else swaybg -c \"$(cat \"$T/background\" 2>/dev/null || echo '#191724')\"; fi; }")
+              "else swaybg -c \"$(cat \"$T/background\")\"; fi; }")
 
   -- 1Password and Mullvad are XDG autostart entries, which bare Hyprland has no
   -- implementation for. Both want waybar's tray, so they start after it.

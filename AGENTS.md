@@ -16,7 +16,7 @@ no tests, no CI — verification is running the switch.
 ## Hybrid config model
 
 - **Live symlinked config** (edit in repo → takes effect immediately, no switch):
-  `dot-config/{nvim,foot,ghostty,yazi,hypr,waybar,mako,fuzzel,swayosd,themes}` and
+  `dot-config/{nvim,foot,ghostty,yazi,hypr,waybar,mako,fuzzel,swayosd}` and
   `dot-config/swaylock/swaylock.base` (via `xdg.configFile."name".source = link`),
   `dot-local/bin/*` (`~/.local/bin`), and `dot-zshrc` (sourced by the generated
   `~/.zshrc`). The terminal config is platform-gated: `foot` is linked on Linux,
@@ -26,7 +26,7 @@ no tests, no CI — verification is running the switch.
   `~/.config/foo` survives a switch after you drop its `home.nix` entry. `rm` it
   by hand (seen when ghostty moved to Darwin-only).
 - **Declared via home-manager modules** (edit → needs switch): git, tmux,
-  starship, zsh, packages, gtk, xdg.portal, activation blocks.
+  starship, zsh, packages, gtk, xdg.portal, activation blocks, generated themes.
 - **Adding a new symlinked config is two steps**: create `dot-config/foo/` or
   `dot-local/...` AND register a `link` entry in `home.nix`, then switch.
   (`link = config.lib.file.mkOutOfStoreSymlink`.) Files under an already-linked
@@ -49,11 +49,11 @@ no tests, no CI — verification is running the switch.
 - **swaylock trap**: only `swaylock.base` is linked into the store-less repo;
   `~/.config/swaylock/config` is *generated* by `theme-set` (base + theme). Edit
   the base, never the generated file.
-- **Themes**: `dot-config/themes/<name>/` must contain `palette.css`,
-  `palette.lua`, `mako.conf`, `fuzzel.conf`, `foot.ini`, `swaylock.conf`,
-  `background` (+ optional `btop.theme`, `wallpaper`). `theme-set` validates
-  these and repoints `~/.config/theme/current`; no home.nix change needed.
-  foot reads its colours only at startup, so a switch affects new windows.
+- **Themes**: source of truth is `dot-config/themes/<name>/palette.nix` (14
+  slots + optional `foot` overrides + optional `wallpaper`). Nix renders the
+  consumer files at `hms`; `theme-set` repoints `~/.config/theme/current` with
+  no rebuild. Colour tweaks need `hms`; switching does not. foot reads its
+  colours only at startup, so a switch affects new windows.
 - **swaylock and mate-polkit come from dnf, not nix** (`scripts/fedora-bootstrap.sh`):
   a setuid PAM helper cannot exist in the store, so a nix-built locker rejects
   every correct password. Don't move them into `home.packages`.

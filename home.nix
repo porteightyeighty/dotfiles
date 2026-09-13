@@ -4,7 +4,9 @@ let
   # Configs symlink back to the working tree (out-of-store), so edits are live.
   dotfiles = "${config.home.homeDirectory}/dotfiles";
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${path}";
+  themes = import ./dot-config/themes { inherit pkgs lib; };
 in
+lib.mkMerge [
 {
   # home.username + home.homeDirectory are injected per-account by flake.nix.
   home.stateVersion = "25.05";
@@ -381,6 +383,16 @@ in
     xdgOpenUsePortal = true;
   };
 
+  # Previous generations linked ~/.config/themes as an out-of-store directory.
+  # Per-theme store links would write through that symlink into the repo.
+  home.activation.unlinkRepoThemes = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
+    lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
+      if [ -L "$HOME/.config/themes" ]; then
+        run rm -f "$HOME/.config/themes"
+      fi
+    ''
+  );
+
   # A fresh machine has no ~/.config/theme/current, and mako, fuzzel and waybar
   # all fail to parse without it. Only fires when absent, so it never fights a
   # theme chosen with theme-set.
@@ -436,9 +448,6 @@ in
   xdg.configFile."swaylock/swaylock.base" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-config/swaylock/swaylock.base";
   };
-  xdg.configFile."themes" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-    source = link "dot-config/themes";
-  };
   xdg.configFile."swayosd" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-config/swayosd";
   };
@@ -446,3 +455,13 @@ in
     source = link "dot-config/fuzzel";
   };
 }
+(lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  # Generated at build time from dot-config/themes/<name>/palette.nix.
+  # Switching stays rebuild-free via theme-set.
+  xdg.configFile = lib.mapAttrs' (name: drv:
+    lib.nameValuePair "themes/${name}" { source = drv; }
+  ) themes // {
+    "theme/palette.fallback.lua".source = "${themes.rose-pine}/palette.lua";
+  };
+})
+]

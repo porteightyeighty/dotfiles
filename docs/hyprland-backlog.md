@@ -43,9 +43,9 @@ Roughly ordered by payoff.
 
 ## Theming
 
-Done, via `theme-set`. Themes live in `dot-config/themes/<name>/` and everything
-reads them through `~/.config/theme/current`, so switching is a symlink repoint
-plus a daemon reload — no rebuild. Covers hypr borders, waybar, mako, swaylock,
+Done, via `theme-set`. Palettes live in `dot-config/themes/<name>/palette.nix`
+and are rendered by Nix at build time; switching is a symlink repoint plus a
+daemon reload — no rebuild. Covers hypr borders, waybar, mako, swaylock,
 fuzzel, swayosd, btop and the swaybg wallpaper.
 
 Still open:
@@ -58,8 +58,6 @@ Still open:
   to match the default anyway — it is already on `rose-pine-main`, and its
   `<leader>tt` toggle mirrors `rose-pine` / `rose-pine-dawn`. Ghostty stays on
   Dracula+.
-- **Adding a theme means writing six files by hand.** Fine for now; if it starts
-  to grate, generate them from one palette table.
 - **No wallpapers ship.** Every theme falls back to its flat `background`
   colour. Drop an image at `themes/<name>/wallpaper` to change that.
 
