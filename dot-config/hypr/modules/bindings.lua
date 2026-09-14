@@ -56,6 +56,24 @@ end
 -- submap after a single resize.
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.submap("resize"), { description = "Resize mode (hjkl)" })
 
+-- Dwindle stores a manual resize as the parent's split ratio, so resetting
+-- that to an even 1.0 undoes it; floating windows just get re-centred.
+local function resetWindowSize()
+    local w = hl.get_active_window()
+    if not w then return end
+    if w.floating then
+        local mon = w.monitor
+        hl.dispatch(hl.dsp.window.resize({
+            x = math.floor(mon.width * 0.6),
+            y = math.floor(mon.height * 0.6),
+            relative = false,
+        }))
+        hl.dispatch(hl.dsp.window.center())
+    else
+        hl.dispatch(hl.dsp.layout("splitratio 1 exact"))
+    end
+end
+
 hl.define_submap("resize", function ()
     local step = 40
 
@@ -73,9 +91,12 @@ hl.define_submap("resize", function ()
         end
     end
 
+    hl.bind("r", resetWindowSize, { description = "Reset window size" })
     hl.bind("escape", hl.dsp.submap("reset"), { description = "Exit resize mode" })
     hl.bind("return", hl.dsp.submap("reset"), { description = "Exit resize mode" })
 end)
+
+hl.bind(mainMod .. " + BACKSPACE", resetWindowSize, { description = "Reset window size" })
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
