@@ -32,7 +32,7 @@ table=$(hyprctl binds -j | jq -r '
       elif .description | test("(Scratchpad|Next workspace|Previous workspace)") then 50
       elif .description | test("^Screenshot")                     then 60
       elif .description | test("(Lock session|Exit Hyprland)")    then 70
-      elif .description | test("^Clipboard")                      then 75
+      elif .description | test("^(Clipboard|Universal)")             then 75
       elif .description | test("^Keybinding")                     then 99
       else 80 end;
 

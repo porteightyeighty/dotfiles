@@ -15,16 +15,16 @@ local menu        = "fuzzel"
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal), { description = "Terminal (foot)" })
-local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close(), { description = "Close window" })
+hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal), { description = "Terminal (foot)" })
+local closeWindowBind = hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close window" })
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"), { description = "Exit Hyprland" })
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), { description = "File manager (yazi)" })
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle float" })
+hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle float" })
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu), { description = "Launcher (fuzzel)" })
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Pseudo-tile" })
 -- Moved off SUPER+J, now "focus down" — colliding binds both fire.
-hl.bind(mainMod .. " + T", hl.dsp.layout("togglesplit"), { description = "Toggle split (dwindle)" })  -- dwindle only
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.layout("togglesplit"), { description = "Toggle split (dwindle)" })  -- dwindle only
 hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("hypr-bindings"), { description = "Keybinding cheatsheet" })
 
 -- fullscreen covers the bar; maximized fills the layout slot but keeps gaps,
@@ -132,8 +132,41 @@ end
 hl.bind("Print",           screenshot('-g "$(slurp)"'), { description = "Screenshot region" }) -- region select
 hl.bind("SHIFT + Print",   screenshot(""),              { description = "Screenshot full output" }) -- whole output
 
--- Clipboard history. SUPER+V is float-toggle, so the picker is shifted.
-hl.bind(mainMod .. " + SHIFT + V",
+local function send_shortcut_once(mods, key)
+    return function()
+        -- down/up split works around hyprland#14099 leaving synthetic keys stuck.
+        hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "down" }))
+        hl.timer(function()
+            hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "up" }))
+        end, { timeout = 50, type = "oneshot" })
+    end
+end
+
+-- Terminal tag set in windows.lua; dynamic tags carry a trailing '*'.
+local function active_window_is_terminal()
+    local w = hl.get_active_window()
+    if not w then return false end
+    for _, tag in ipairs(w.tags or {}) do
+        if tag:gsub("%*$", "") == "terminal" then return true end
+    end
+    return false
+end
+
+local function universal_clipboard(default_mods, default_key, terminal_mods, terminal_key)
+    return function()
+        if active_window_is_terminal() then
+            send_shortcut_once(terminal_mods, terminal_key)()
+        else
+            send_shortcut_once(default_mods, default_key)()
+        end
+    end
+end
+
+hl.bind(mainMod .. " + C", universal_clipboard("CTRL", "C", "CTRL", "Insert"), { description = "Universal copy" })
+hl.bind(mainMod .. " + V", universal_clipboard("CTRL", "V", "SHIFT", "Insert"), { description = "Universal paste" })
+hl.bind(mainMod .. " + X", send_shortcut_once("CTRL", "X"), { description = "Universal cut" })
+
+hl.bind(mainMod .. " + CTRL + V",
         hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"),
         { description = "Clipboard history" })
 

@@ -77,3 +77,11 @@ hl.window_rule({
     center = true,
     size   = { 875, 600 },
 })
+
+-- "terminal" tag read by the unified clipboard in bindings.lua.
+hl.window_rule({
+    name  = "tag-terminals",
+    match = { class = "^(foot|footclient|wifitui|bluetui)$" },
+
+    tag = "+terminal",
+})
