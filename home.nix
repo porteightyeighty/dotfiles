@@ -74,6 +74,8 @@ lib.mkMerge [
 
     # Fonts
     nerd-fonts.monaspace
+    nerd-fonts.symbols-only # icon fallback for waybar — text stays Inter
+    inter          # proportional UI font — fuzzel
   ]
   # ── Hyprland desktop (Linux only) ─────────────────────────────────────────
   # From nixpkgs: Fedora retired the compositor package after F42. Deliberately
