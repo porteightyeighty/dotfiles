@@ -43,7 +43,9 @@ hl.on("hyprland.start", function ()
   -- 1Password also holds the SSH agent socket git signs commits with.
   hl.exec_cmd("/opt/1Password/1password --silent")
   -- Quoted: exec_cmd goes through a shell and the path contains a space.
-  hl.exec_cmd("'/opt/Mullvad VPN/mullvad-vpn'")
+  -- --ozone-platform=x11 forces Xwayland: on Wayland the GUI never re-shows
+  -- after minimising to the tray (mullvad/mullvadvpn-app#8610).
+  hl.exec_cmd("'/opt/Mullvad VPN/mullvad-vpn' --ozone-platform=x11")
 end)
 
 
