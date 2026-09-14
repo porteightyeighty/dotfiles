@@ -12,15 +12,21 @@ no tests, no CI — verification is running the switch.
   wrong user/machine. Never "fix" this. The `-b backup` flag renames collisions.
 - `home.nix` deliberately sets `manual.manpages.enable = false` and
   `news.display = "silent"` — not bugs, leave them.
+- `flake.nix` pins opencode's **bun** to 1.3.13 through an overlay: nixpkgs-unstable's
+  bun builds an opencode that crashes on every prompt. Don't drop the pin in a bump.
 
 ## Hybrid config model
 
 - **Live symlinked config** (edit in repo → takes effect immediately, no switch):
-  `dot-config/{nvim,foot,ghostty,yazi,hypr,waybar,mako,fuzzel,swayosd}` and
-  `dot-config/swaylock/swaylock.base` (via `xdg.configFile."name".source = link`),
+  `dot-config/{nvim,yazi,opencode}` (both OSes),
+  `dot-config/{foot,hypr,waybar,mako,fuzzel,swayosd}` (Linux),
+  `dot-config/ghostty` (macOS), `dot-config/swaylock/swaylock.base`,
   `dot-local/bin/*` (`~/.local/bin`), and `dot-zshrc` (sourced by the generated
-  `~/.zshrc`). The terminal config is platform-gated: `foot` is linked on Linux,
-  `ghostty` on macOS (see `xdg.configFile` in `home.nix`).
+  `~/.zshrc`); all via `xdg.configFile."name".source = link` / `home.file`.
+- `dot-config/opencode/` **is the live OpenCode config itself** (`~/.config/opencode`),
+  linked on both OSes: `opencode.jsonc` enables the `ponytail` plugin and its
+  nested `AGENTS.md` carries the global rules. Its `.gitignore` keeps
+  `node_modules/` and `package*.json` untracked — that is intentional.
 - **Gating off a link leaves a stale symlink**: home-manager only cleans dead
   links, and an out-of-store link still resolves through the old generation, so
   `~/.config/foo` survives a switch after you drop its `home.nix` entry. `rm` it
@@ -46,6 +52,8 @@ no tests, no CI — verification is running the switch.
 
 - Config is **Lua**: `dot-config/hypr/hyprland.lua` + `modules/*.lua` (not
   hyprland.conf). Reload live with `hyprctl reload`.
+- `dot-config/hypr/hypridle.conf` is the one **hyprlang** file (hypridle is a
+  separate daemon) — edit it as `.conf`, not Lua.
 - **swaylock trap**: only `swaylock.base` is linked into the store-less repo;
   `~/.config/swaylock/config` is *generated* by `theme-set` (base + theme). Edit
   the base, never the generated file.
@@ -70,3 +78,9 @@ no tests, no CI — verification is running the switch.
   lighter profile via the zsh wrapper.
 - `home.nix` inline comments record hard-won edge cases (SELinux login shells,
   CA bundle for MITM proxies, out-of-store symlinks) — preserve when editing.
+
+## Git conventions
+
+- Commit messages: `scope: description`, imperative, lowercase — e.g. `hypr: add shutdown`.
+- Commits are small and focused; scope is the touched area (hypr, opencode, fonts, theme, docs, repo).
+- Commit directly to `main`; no feature branches.
