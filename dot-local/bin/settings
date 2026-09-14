@@ -16,13 +16,14 @@ pick() {
   printf '%s\n' "${LABELS[@]}" | fuzzel --dmenu --index --prompt="$1> " || true
 }
 
-LABELS=( "Wi-Fi" "Bluetooth" "Audio" "Theme" "Power" "GNOME Settings" )
+LABELS=( "Wi-Fi" "Bluetooth" "Audio" "Theme" "Power" "Disks" "GNOME Settings" )
 ACTIONS=(
   "picker wifitui"
   "picker bluetui"
   "picker wiremix"
   "theme-set"
   "power"
+  "foot -e yazi /run/media/$USER"
   "env XDG_CURRENT_DESKTOP=GNOME gnome-control-center"
 )
 

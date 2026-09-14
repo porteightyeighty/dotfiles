@@ -24,6 +24,9 @@
 hl.on("hyprland.start", function ()
   hl.exec_cmd("waybar")
   hl.exec_cmd("mako")
+  -- udiskie: auto-mounts removable drives over udisks2 and shows its tray icon
+  -- in waybar. Own guard: unlike waybar/mako it won't self-deduplicate.
+  hl.exec_cmd("pgrep -x udiskie >/dev/null || udiskie")
   hl.exec_cmd("pidof hypridle >/dev/null || hypridle")
   hl.exec_cmd("pidof /usr/libexec/polkit-mate-authentication-agent-1 >/dev/null || /usr/libexec/polkit-mate-authentication-agent-1")
   hl.exec_cmd("pgrep -x wl-paste >/dev/null || { wl-paste --type text --watch cliphist store & wl-paste --type image --watch cliphist store & }")

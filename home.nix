@@ -105,6 +105,9 @@ lib.mkMerge [
     wifitui            # NM wifi picker TUI — SUPER+CTRL+W, waybar network module
     bluetui            # Bluetooth picker TUI — SUPER+CTRL+B, waybar bluetooth module
     wiremix            # PipeWire mixer TUI — settings menu, via `picker`
+    udiskie            # auto-mount removable drives (udisks2 daemon) — autostart.lua
+    smartmontools      # smartctl — drive health
+    # Partition/format via util-linux (cfdisk, mkfs, lsblk) — base on Arch, dnf on Fedora.
     # swaylock and mate-polkit come from dnf, not nix — both need a setuid PAM
     # helper. See scripts/fedora-bootstrap.sh.
   ];

@@ -15,4 +15,7 @@ prepend_keymap = [
     { on = [ "F", "D" ], run = "plugin sf -- deploy-tracked",   desc = "sf: deploy all tracked changes" },
     { on = [ "F", "R" ], run = "plugin sf -- retrieve-tracked", desc = "sf: retrieve all tracked changes" },
     { on = [ "F", "o" ], run = "plugin sf -- org",              desc = "sf: switch target org" },
+
+    # Mount manager (plugin mount): m/u/e = mount/unmount/eject, l = cd into mount
+    { on = "M", run = "plugin mount", desc = "Disks: mount/unmount/eject" },
 ]
