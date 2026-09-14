@@ -81,7 +81,7 @@ lib.mkMerge [
   ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     hyprland
     foot           # Wayland terminal — SUPER+Q, fuzzel, picker. macOS keeps ghostty.
-    fuzzel         # $menu — SUPER+R
+    fuzzel         # $menu — SUPER+SPACE
     brightnessctl  # XF86MonBrightness binds
     playerctl      # XF86Audio{Next,Prev,Play} binds
     swayosd        # on-screen volume/brightness indicator for the XF86 binds

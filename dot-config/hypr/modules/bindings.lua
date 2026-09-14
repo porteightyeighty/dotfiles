@@ -53,7 +53,7 @@ for _, d in ipairs(directions) do
 	end
 end
 
--- Resize submap (SUPER+R is the launcher, so this is shifted). Modal layer:
+-- Resize submap. Modal layer:
 -- bare hjkl/arrows resize repeatedly, escape leaves. Also what waybar's
 -- hyprland/submap module displays.
 --
