@@ -69,10 +69,15 @@ let
     [colors]
     background=${h "bg"}f2
     text=${h "fg"}ff
+    prompt=${h "accent"}ff
+    placeholder=${h "fg_muted"}ff
+    input=${h "fg"}ff
     match=${h "accent"}ff
     selection=${h "bg_over"}ff
     selection-text=${h "fg"}ff
     selection-match=${h "accent"}ff
+    message=${h "fg_dim"}ff
+    counter=${h "fg_muted"}ff
     border=${h "accent"}ff
   '';
 

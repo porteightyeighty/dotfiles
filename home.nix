@@ -104,6 +104,7 @@ lib.mkMerge [
 
     wifitui            # NM wifi picker TUI — SUPER+CTRL+W, waybar network module
     bluetui            # Bluetooth picker TUI — SUPER+CTRL+B, waybar bluetooth module
+    wiremix            # PipeWire mixer TUI — settings menu, via `picker`
     # swaylock and mate-polkit come from dnf, not nix — both need a setuid PAM
     # helper. See scripts/fedora-bootstrap.sh.
   ];
@@ -388,6 +389,19 @@ lib.mkMerge [
     xdgOpenUsePortal = true;
   };
 
+  # GNOME Control Center quits unless XDG_CURRENT_DESKTOP names GNOME (or
+  # Unity). fuzzel ignores OnlyShowIn by default, so the stock entry is listed
+  # but launch-aborts. This override shadows it (hiPrio, and the nix profile's
+  # share/ leads XDG_DATA_DIRS) without OnlyShowIn, and fakes the variable for
+  # just that one process — never session-wide, since Hyprland and the portals
+  # key off XDG_CURRENT_DESKTOP themselves.
+  xdg.desktopEntries."org.gnome.Settings" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    name = "Settings";
+    exec = "env XDG_CURRENT_DESKTOP=GNOME gnome-control-center";
+    icon = "org.gnome.Settings";
+    categories = [ "GNOME" "GTK" "Settings" ];
+  };
+
   # Previous generations linked ~/.config/themes as an out-of-store directory.
   # Per-theme store links would write through that symlink into the repo.
   home.activation.unlinkRepoThemes = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
@@ -422,6 +436,9 @@ lib.mkMerge [
   };
   home.file.".local/bin/picker" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-local/bin/picker";
+  };
+  home.file.".local/bin/settings" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = link "dot-local/bin/settings";
   };
   home.file.".gitignore_global".source = link "dot-gitignore_global";
   home.file.".npmrc".source = link "dot-npmrc";

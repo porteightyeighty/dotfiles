@@ -24,6 +24,7 @@ hl.bind(mainMod .. " + M",
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), { description = "File manager (yazi)" })
 hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle float" })
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu), { description = "Launcher (fuzzel)" })
+hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("settings"), { description = "Settings" })
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Pseudo-tile" })
 -- Moved off SUPER+J, now "focus down" — colliding binds both fire.
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.layout("togglesplit"), { description = "Toggle split (dwindle)" }) -- dwindle only

@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Settings menu. One fuzzel picker over per-topic tools. Hyprland has no
+# monolithic settings app, and GNOME's refuses to start outside a GNOME session
+# (it checks XDG_CURRENT_DESKTOP), so each topic routes to the tool that owns
+# it. GNOME Control Center stays as the fallback for panels only it covers
+# (users, printers, region), launched with XDG_CURRENT_DESKTOP faked for that
+# one process.
+#
+# No icons on purpose: in dmenu mode fuzzel loads them after the window maps
+# and caches nothing, costing ~0.6s per open (see the Papirus-Dark dir scan);
+# text-only settles in ~0.25s.
+set -euo pipefail
+
+# Draw a picker over the current LABELS global; echo the chosen index.
+pick() {
+  printf '%s\n' "${LABELS[@]}" | fuzzel --dmenu --index --prompt="$1> " || true
+}
+
+LABELS=( "Wi-Fi" "Bluetooth" "Audio" "Theme" "Power" "GNOME Settings" )
+ACTIONS=(
+  "picker wifitui"
+  "picker bluetui"
+  "picker wiremix"
+  "theme-set"
+  "power"
+  "env XDG_CURRENT_DESKTOP=GNOME gnome-control-center"
+)
+
+idx=$(pick settings)
+[ -z "$idx" ] && exit 0
+action=${ACTIONS[$idx]}
+
+case "$action" in
+  theme-set)
+    LABELS=()
+    while IFS= read -r t; do LABELS+=("$t"); done < <(theme-set | sed 's/^..//')
+    i=$(pick theme)
+    [ -z "$i" ] && exit 0
+    exec theme-set "${LABELS[$i]}"
+    ;;
+  # Lock routes through logind (as hypridle and the SUPER+CTRL+L bind do);
+  # sleep/power/reboot use systemctl, matching hypridle.conf's suspend hook.
+  power)
+    LABELS=( "Lock" "Sleep" "Shutdown" "Reboot" "Log out" )
+    ACTIONS=( "loginctl lock-session" "systemctl suspend" "systemctl poweroff" "systemctl reboot" "hyprctl dispatch hl.dsp.exit()" )
+    i=$(pick power)
+    [ -z "$i" ] && exit 0
+    exec ${ACTIONS[$i]}
+    ;;
+  *)
+    exec $action
+    ;;
+esac

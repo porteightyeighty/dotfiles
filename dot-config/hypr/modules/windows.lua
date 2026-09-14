@@ -52,12 +52,12 @@ hl.window_rule({
     border_size       = 0,
 })
 
--- Picker TUIs (wifitui, bluetui) launched by `~/.local/bin/picker` into a
--- foot window with an app-id set to the tool's name. Float and center them so
--- they read as overlays rather than tiling.
+-- Picker TUIs (wifitui, bluetui, wiremix) launched by `~/.local/bin/picker`
+-- into a foot window with an app-id set to the tool's name. Float and center
+-- them so they read as overlays rather than tiling.
 hl.window_rule({
     name  = "picker-tuis",
-    match = { class = "^(wifitui|bluetui)$" },
+    match = { class = "^(wifitui|bluetui|wiremix)$" },
 
     float  = true,
     center = true,
@@ -81,7 +81,7 @@ hl.window_rule({
 -- "terminal" tag read by the unified clipboard in bindings.lua.
 hl.window_rule({
     name  = "tag-terminals",
-    match = { class = "^(foot|footclient|wifitui|bluetui)$" },
+    match = { class = "^(foot|footclient|wifitui|bluetui|wiremix)$" },
 
     tag = "+terminal",
 })

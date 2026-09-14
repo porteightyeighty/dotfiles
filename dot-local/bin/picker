@@ -8,8 +8,8 @@ set -euo pipefail
 
 name="${1:-}"
 case "$name" in
-  wifitui|bluetui) ;;
-  *) echo "picker: expected 'wifitui' or 'bluetui', got '$name'" >&2; exit 1 ;;
+  wifitui|bluetui|wiremix) ;;
+  *) echo "picker: expected 'wifitui', 'bluetui' or 'wiremix', got '$name'" >&2; exit 1 ;;
 esac
 
 if command -v hyprctl >/dev/null 2>&1 && \
