@@ -145,6 +145,9 @@ lib.mkMerge [
 
   programs.tmux = {
     enable = true;
+    # tmux-256color carries the extended caps (Smulx/Setulc/RGB) that foot
+    # supports; the built-in screen-256color default lacks them.
+    terminal = "tmux-256color";
     prefix = "C-b";
     plugins = with pkgs.tmuxPlugins; [
       sensible
@@ -173,7 +176,7 @@ lib.mkMerge [
         '';
       }
     ];
-    # allow-passthrough: image.nvim's kitty graphics protocol through to Ghostty.
+    # allow-passthrough: graphics (yazi sixel) through tmux to the terminal.
     extraConfig = ''
       set -gq allow-passthrough on
       set -g renumber-windows on
