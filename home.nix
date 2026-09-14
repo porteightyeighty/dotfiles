@@ -454,6 +454,10 @@ lib.mkMerge [
   xdg.configFile."fuzzel" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     source = link "dot-config/fuzzel";
   };
+  # opencode is installed on both OSes, so this is not platform-gated.
+  xdg.configFile."opencode" = {
+    source = link "dot-config/opencode";
+  };
 }
 (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   # Generated at build time from dot-config/themes/<name>/palette.nix.
