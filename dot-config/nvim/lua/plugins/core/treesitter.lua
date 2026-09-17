@@ -22,7 +22,6 @@ return {
 			"soql",
 			"sosl",
 			"sql",
-			"tmux",
 			"toml",
 			"typescript",
 			"vim",
