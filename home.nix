@@ -13,6 +13,12 @@ lib.mkMerge [
 
   programs.home-manager.enable = true;
 
+  # Per-project shells via .envrc + flakes
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
+
   # nixosOptionsDoc warns about an uncontexted store path on every switch.
   # Cost: no `man home-configuration.nix`.
   manual.manpages.enable = false;
