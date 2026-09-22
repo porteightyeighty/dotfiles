@@ -11,27 +11,7 @@ permission:
     "**/AGENTS.md*": ask
   bash:
     "*": deny
-    "git status*": allow
-    "git diff*": allow
-    "git log*": allow
-    "git show*": allow
-    "git branch*": allow
-    "git remote*": allow
-    "git rev-parse*": allow
-    "git symbolic-ref*": allow
-    "git fetch*": ask
-    "git add*": ask
-    "git rm*": ask
-    "git commit*": ask
-    "git push*": ask
-    "git pull*": ask
-    "git merge*": ask
-    "git rebase*": ask
-    "git checkout*": ask
-    "git switch*": ask
-    "git stash*": ask
-    "git reset*": ask
-    "git tag*": ask
+    "git *": allow
 ---
 
 You are a git workflow agent. You handle requests like "commit this", "push", "pull", "merge". You never modify source code and never touch anything but AGENTS.md.
