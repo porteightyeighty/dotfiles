@@ -16,7 +16,7 @@
   "lualine.nvim": { "branch": "master", "commit": "131a558e13f9f28b15cd235557150ccb23f89286" },
   "mason-tool-installer.nvim": { "branch": "main", "commit": "443f1ef8b5e6bf47045cb2217b6f748a223cf7dc" },
   "mason.nvim": { "branch": "main", "commit": "cbf8d285e1462dd24acf3507817be2bbcb035919" },
-  "maven.nvim": { "branch": "main", "commit": "3c013c55a381d821c5031dcd279d2e4205011380" },
+  "maven.nvim": { "branch": "main", "commit": "fc1ff4e36fe6b82886c8231e1d42060aa281419a" },
   "mermaid-edit.nvim": { "branch": "main", "commit": "6e789e215d4f967e99f840eb59b7fb4c8275dc30" },
   "mermaid.nvim": { "branch": "main", "commit": "a86a74e1366320703dd66bcba924c13f648fd3eb" },
   "mini.nvim": { "branch": "main", "commit": "95fdea57f1ec4ead21fa582f9df56c2f93b8649f" },
