@@ -2,3 +2,13 @@
 
 ratio = [2,2,3]
 linemode= "mtime"
+
+[opener]
+cliamp = [
+    { run = "cliamp %s", block = true, desc = "Play with cliamp" },
+]
+
+[open]
+prepend_rules = [
+    { mime = "audio/*", use = "cliamp" },
+]

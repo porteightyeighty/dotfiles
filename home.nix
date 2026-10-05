@@ -45,6 +45,7 @@ lib.mkMerge [
     bat
     jless
     btop
+    cliamp        # TUI music player — yazi audio opener
 
     # Git / dev
     lazygit
