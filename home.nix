@@ -5,6 +5,10 @@ let
   dotfiles = "${config.home.homeDirectory}/dotfiles";
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${path}";
   themes = import ./dot-config/themes { inherit pkgs lib; };
+
+  # A headless server (DOTFILES_HEADLESS=1 in its untracked shell env) skips
+  # the whole Hyprland desktop stack; unset keeps the normal desktop default.
+  isDesktop = pkgs.stdenv.hostPlatform.isLinux && builtins.getEnv "DOTFILES_HEADLESS" == "";
 in
 lib.mkMerge [
 {
@@ -87,7 +91,7 @@ lib.mkMerge [
   # ── Hyprland desktop (Linux only) ─────────────────────────────────────────
   # From nixpkgs: Fedora retired the compositor package after F42. Deliberately
   # minimal — only what the config's keybinds actually invoke.
-  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+  ++ lib.optionals isDesktop [
     hyprland
     foot           # Wayland terminal — SUPER+Q, fuzzel, picker. macOS keeps ghostty.
     fuzzel         # $menu — SUPER+SPACE
@@ -364,7 +368,7 @@ lib.mkMerge [
   # of its own beyond style.css and otherwise renders light against everything
   # else. No Tokyo Night GTK theme exists any more — both nixpkgs ports were
   # removed with gtk-engine-murrine — so adw-gtk3-dark plus prefer-dark.
-  gtk = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  gtk = lib.mkIf isDesktop {
     enable = true;
 
     # libadwaita (GTK4) follows color-scheme and ignores prefer-dark.
@@ -389,7 +393,7 @@ lib.mkMerge [
 
   # Portals: screenshare, file pickers, xdg-open. From nix so the hyprland
   # backend matches the compositor — Fedora's is built against the 0.4x series.
-  xdg.portal = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  xdg.portal = lib.mkIf isDesktop {
     enable = true;
     extraPortals = with pkgs; [
       xdg-desktop-portal-hyprland
@@ -425,7 +429,7 @@ lib.mkMerge [
   # A fresh machine has no ~/.config/theme/current, and mako, fuzzel and waybar
   # all fail to parse without it. Only fires when absent, so it never fights a
   # theme chosen with theme-set.
-  home.activation.defaultTheme = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
+  home.activation.defaultTheme = lib.mkIf isDesktop (
     lib.hm.dag.entryAfter [ "linkGeneration" ] ''
       if [ ! -e "$HOME/.config/theme/current" ]; then
         run "$HOME/.local/bin/theme-set" rose-pine || true
@@ -435,19 +439,19 @@ lib.mkMerge [
 
   # Symlinked configs -> point at the working tree (live edits, no rebuild)
   home.file.".local/bin/starship-sf-org".source = link "dot-local/bin/starship-sf-org";
-  home.file.".local/bin/hyprland-session" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  home.file.".local/bin/hyprland-session" = lib.mkIf isDesktop {
     source = link "dot-local/bin/hyprland-session";
   };
-  home.file.".local/bin/theme-set" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  home.file.".local/bin/theme-set" = lib.mkIf isDesktop {
     source = link "dot-local/bin/theme-set";
   };
-  home.file.".local/bin/hypr-bindings" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  home.file.".local/bin/hypr-bindings" = lib.mkIf isDesktop {
     source = link "dot-local/bin/hypr-bindings";
   };
-  home.file.".local/bin/picker" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  home.file.".local/bin/picker" = lib.mkIf isDesktop {
     source = link "dot-local/bin/picker";
   };
-  home.file.".local/bin/settings" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  home.file.".local/bin/settings" = lib.mkIf isDesktop {
     source = link "dot-local/bin/settings";
   };
   home.file.".gitignore_global".source = link "dot-gitignore_global";
@@ -459,31 +463,31 @@ lib.mkMerge [
   # Terminal is platform-gated: foot on Linux/Wayland, ghostty on macOS. The
   # ghostty config carries macOS-only options (macos-option-as-alt), so it is
   # not linked on Linux.
-  xdg.configFile."foot" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  xdg.configFile."foot" = lib.mkIf isDesktop {
     source = link "dot-config/foot";
   };
   xdg.configFile."ghostty" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     source = link "dot-config/ghostty";
   };
 
-  xdg.configFile."hypr" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  xdg.configFile."hypr" = lib.mkIf isDesktop {
     source = link "dot-config/hypr";
   };
-  xdg.configFile."waybar" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  xdg.configFile."waybar" = lib.mkIf isDesktop {
     source = link "dot-config/waybar";
   };
-  xdg.configFile."mako" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  xdg.configFile."mako" = lib.mkIf isDesktop {
     source = link "dot-config/mako";
   };
   # Only the base file — theme-set writes ~/.config/swaylock/config alongside it,
   # so this one cannot be a whole-directory symlink into the repo.
-  xdg.configFile."swaylock/swaylock.base" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  xdg.configFile."swaylock/swaylock.base" = lib.mkIf isDesktop {
     source = link "dot-config/swaylock/swaylock.base";
   };
-  xdg.configFile."swayosd" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  xdg.configFile."swayosd" = lib.mkIf isDesktop {
     source = link "dot-config/swayosd";
   };
-  xdg.configFile."fuzzel" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  xdg.configFile."fuzzel" = lib.mkIf isDesktop {
     source = link "dot-config/fuzzel";
   };
   # opencode is installed on both OSes, so this is not platform-gated.
@@ -491,7 +495,7 @@ lib.mkMerge [
     source = link "dot-config/opencode";
   };
 }
-(lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+(lib.mkIf isDesktop {
   # Generated at build time from dot-config/themes/<name>/palette.nix.
   # Switching stays rebuild-free via theme-set.
   xdg.configFile = lib.mapAttrs' (name: drv:
