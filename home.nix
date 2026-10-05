@@ -409,16 +409,26 @@ lib.mkMerge [
   # share/ leads XDG_DATA_DIRS) without OnlyShowIn, and fakes the variable for
   # just that one process — never session-wide, since Hyprland and the portals
   # key off XDG_CURRENT_DESKTOP themselves.
-  xdg.desktopEntries."org.gnome.Settings" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-    name = "Settings";
+  xdg.desktopEntries."org.gnome.Settings" = lib.mkIf isDesktop {
+    name = "GNOME Settings";
     exec = "env XDG_CURRENT_DESKTOP=GNOME gnome-control-center";
     icon = "org.gnome.Settings";
     categories = [ "GNOME" "GTK" "Settings" ];
   };
 
+  # The `settings` picker (SUPER+comma) as a launcher entry too. GNOME's is
+  # renamed above since fuzzel lists raw Name values and two "Settings" would
+  # be indistinguishable.
+  xdg.desktopEntries."settings-menu" = lib.mkIf isDesktop {
+    name = "Settings";
+    exec = "settings";
+    icon = "preferences-system";
+    categories = [ "Settings" "System" ];
+  };
+
   # Previous generations linked ~/.config/themes as an out-of-store directory.
   # Per-theme store links would write through that symlink into the repo.
-  home.activation.unlinkRepoThemes = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
+  home.activation.unlinkRepoThemes = lib.mkIf isDesktop (
     lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
       if [ -L "$HOME/.config/themes" ]; then
         run rm -f "$HOME/.config/themes"
