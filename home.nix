@@ -49,7 +49,6 @@ lib.mkMerge [
     bat
     jless
     btop
-    cliamp        # TUI music player — yazi audio opener
 
     # Git / dev
     lazygit
@@ -75,18 +74,6 @@ lib.mkMerge [
 
     # Apex lint
     pmd
-
-    # Yazi preview deps
-    poppler-utils # PDF
-    ffmpeg-full   # video thumbnails
-    resvg         # SVG
-    _7zz          # archive preview (7zz)
-    imagemagick   # broad image formats (HEIC etc.)
-
-    # Fonts
-    nerd-fonts.monaspace
-    nerd-fonts.symbols-only # icon fallback for waybar — text stays Inter
-    inter          # proportional UI font — fuzzel
   ]
   # ── Hyprland desktop (Linux only) ─────────────────────────────────────────
   # From nixpkgs: Fedora retired the compositor package after F42. Deliberately
@@ -121,6 +108,20 @@ lib.mkMerge [
     # Partition/format via util-linux (cfdisk, mkfs, lsblk) — base on Arch, dnf on Fedora.
     # swaylock and mate-polkit come from dnf, not nix — both need a setuid PAM
     # helper. See scripts/fedora-bootstrap.sh.
+
+    cliamp         # TUI music player — yazi audio opener
+
+    # Yazi preview deps — image/video rendering is desktop-only.
+    poppler-utils # PDF
+    ffmpeg-full   # video thumbnails
+    resvg         # SVG
+    _7zz          # archive preview (7zz)
+    imagemagick   # broad image formats (HEIC etc.)
+
+    # Fonts
+    nerd-fonts.monaspace
+    nerd-fonts.symbols-only # icon fallback for waybar — text stays Inter
+    inter          # proportional UI font — fuzzel
   ];
 
   home.sessionVariables.RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
@@ -359,10 +360,10 @@ lib.mkMerge [
 
   # Non-NixOS: put the nix profile's share/ ahead of the system XDG_DATA_DIRS,
   # or desktop entries and D-Bus service files (e.g. the portal) are invisible.
-  targets.genericLinux.enable = lib.mkIf pkgs.stdenv.hostPlatform.isLinux true;
+  targets.genericLinux.enable = lib.mkIf isDesktop true;
 
   # fontconfig covering nix-installed fonts, so GUI apps resolve them by name.
-  fonts.fontconfig.enable = true;
+  fonts.fontconfig.enable = lib.mkIf isDesktop true;
 
   # GTK apps (portal file dialogs, nautilus) and swayosd, which has no colours
   # of its own beyond style.css and otherwise renders light against everything

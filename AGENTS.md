@@ -43,9 +43,13 @@ no tests, no CI — verification is running the switch.
 ## Portability
 
 - The flake must build for any account on either OS. Gate all platform-specific
-  config with `lib.mkIf pkgs.stdenv.hostPlatform.isLinux` (Hyprland stack, gtk,
-  portals, sway* configs, systemd services, Linux-only `~/.local/bin` links) or
-  `isDarwin` (launchd). Unguarded platform config breaks the other OS.
+  config with `lib.mkIf pkgs.stdenv.hostPlatform.isLinux` (systemd services,
+  Linux-only `~/.local/bin` links) or `isDarwin` (launchd). Unguarded platform
+  config breaks the other OS.
+- `isDesktop = isLinux && getEnv "DOTFILES_HEADLESS" == ""` gates the whole
+  Hyprland stack. A headless host (`DOTFILES_HEADLESS=1` in its untracked
+  `~/.zshenv`) also drops the font packages + `fontconfig`, the yazi preview
+  deps (image/video), and `targets.genericLinux`'s desktop-entry wiring.
 - Never add `user.name`/`email` to home.nix — git identity comes from each
   account's untracked `~/.config/git/config.local`.
 
