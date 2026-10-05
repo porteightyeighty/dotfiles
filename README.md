@@ -19,6 +19,11 @@ without enumerating usernames or architectures. (This is why switches use
 `--impure`.) Git identity is kept out of the repo — each account provides its own
 untracked `~/.config/git/config.local`.
 
+On a **headless host** there is no desktop to render, so the Hyprland stack
+(compositor, bar, notifications, portals, GTK theme) is skipped. Set
+`DOTFILES_HEADLESS=1` in that account's untracked `~/.zshenv` before switching;
+unset — the default — gives the full desktop.
+
 ## Prerequisites
 
 - [Determinate Nix](https://docs.determinate.systems/) (or any Nix with flakes enabled)
@@ -43,6 +48,9 @@ EOF
 # 3. First build + activate (-b backup renames any colliding plain files)
 nix run home-manager/master -- switch --flake ~/dotfiles#default --impure -b backup
 ```
+
+On a headless server (no desktop), set `DOTFILES_HEADLESS=1` in the account's
+untracked `~/.zshenv` before this step — see the portability note above.
 
 Open a fresh shell and confirm tools resolve into the nix profile, e.g.
 `command -v rg` → `~/.nix-profile/bin/rg`.
@@ -72,6 +80,8 @@ Symlinked configs (nvim, yazi, zsh, …) are live — just edit the files in thi
 no `hms` needed.
 
 ## Hyprland (Linux)
+
+Skipped entirely when `DOTFILES_HEADLESS=1` — see the portability note above.
 
 The desktop is Hyprland, config symlinked out-of-store from this repo so edits
 in the working tree take effect with `hyprctl reload` — no rebuild.
