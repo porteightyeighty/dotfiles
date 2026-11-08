@@ -153,6 +153,9 @@ export PATH="$HOME/.nix-profile/bin:$HOME/.local/bin:$PATH"
 
 eval "$(fzf --zsh)"
 
+# Untracked, per-machine additions.
+[[ -r "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
+
 
 # SDKMAN owns PATH, zoxide owns `cd`; they don't conflict, but zoxide must be last.
 export SDKMAN_DIR="$HOME/.sdkman"
