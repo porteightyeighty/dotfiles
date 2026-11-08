@@ -19,6 +19,26 @@ vim.lsp.config("html", {
 	end,
 })
 
+-- Vue SFCs: vue_ls handles template/style, vtsls handles TypeScript in <script>
+vim.lsp.config("vtsls", {
+	filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact", "vue" },
+	settings = {
+		vtsls = {
+			tsserver = {
+				globalPlugins = {
+					{
+						name = "@vue/typescript-plugin",
+						location = vim.fn.stdpath("data")
+							.. "/mason/packages/vue-language-server/node_modules/@vue/typescript-plugin",
+						languages = { "vue" },
+						configNamespace = "typescript",
+					},
+				},
+			},
+		},
+	},
+})
+
 -- Apex LSP needs custom args (jar path, heap size) beyond the shared default
 vim.lsp.config("apex_ls", {
 	apex_jar_path = vim.fn.stdpath("data") .. "/mason/share/apex-language-server/apex-jorje-lsp.jar",
