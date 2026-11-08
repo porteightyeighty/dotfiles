@@ -465,6 +465,9 @@ lib.mkMerge [
   home.file.".local/bin/settings" = lib.mkIf isDesktop {
     source = link "dot-local/bin/settings";
   };
+  home.file.".local/bin/wifi-login" = lib.mkIf isDesktop {
+    source = link "dot-local/bin/wifi-login";
+  };
   home.file.".gitignore_global".source = link "dot-gitignore_global";
   home.file.".npmrc".source = link "dot-npmrc";
 

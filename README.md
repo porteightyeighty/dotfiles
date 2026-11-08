@@ -99,7 +99,9 @@ OSD for the media keys (swayosd) and a wallpaper (swaybg — drop an image at
 and bluetooth are keyboard-driven rather than tray applets: waybar shows their
 status (`network`, `bluetooth`), and `SUPER+CTRL+W` /
 `SUPER+CTRL+B` open floating `wifitui` / `bluetui` pickers (clicking the bar
-icons does too).
+icons does too). For networks with a browser login, `wifi-login` (also "Wi-Fi
+Login" in the settings menu) pauses Mullvad, opens the portal in a throwaway
+Firefox profile, and restores the VPN when you're through.
 
 ### Theming
 

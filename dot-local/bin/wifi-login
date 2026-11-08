@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Sign in to a captive portal: pause Mullvad, whose firewall blocks the portal,
+# and use a throwaway Firefox profile, since HTTPS-only breaks portal redirects.
+set -euo pipefail
+
+PROBE=http://fedoraproject.org/static/hotspot.txt
+TIMEOUT=600
+
+say() { notify-send -a wifi-login "Wi-Fi login" "$1"; }
+
+# 0 = online, 1 = intercepted by a portal, 2 = no response.
+probe() {
+  local body
+  body=$(curl -s -m 5 --retry 2 --retry-delay 1 "$PROBE") || return 2
+  [ "$body" = OK ]
+}
+
+vpn_paused=""
+browser=""
+profile=""
+
+cleanup() {
+  if [ -n "$browser" ]; then
+    kill "$browser" 2>/dev/null || true
+    wait "$browser" 2>/dev/null || true
+  fi
+  [ -z "$profile" ] || rm -rf "$profile"
+  [ -z "$vpn_paused" ] || mullvad connect || say "Could not restart Mullvad"
+}
+trap cleanup EXIT
+trap 'exit 1' INT TERM HUP
+
+say "Checking the network"
+
+vpn_state=Disconnected
+command -v mullvad >/dev/null && vpn_state=$(mullvad status)
+
+# Any other state means Mullvad's firewall would just swallow the probe.
+case "$vpn_state" in
+  Connected*|Disconnected*)
+    if probe; then
+      say "Already online"
+      exit 0
+    fi
+    ;;
+esac
+
+if [[ $vpn_state != Disconnected* ]]; then
+  mullvad disconnect --wait
+  vpn_paused=1
+fi
+
+for _ in 1 2 3 4 5; do
+  rc=0
+  probe || rc=$?
+  [ "$rc" -eq 2 ] || break
+  sleep 2
+done
+
+case "$rc" in
+  0) say "No login needed"; exit 0 ;;
+  2) say "No response from the network. Is Mullvad lockdown mode on?"; exit 1 ;;
+esac
+
+profile=$(mktemp -d)
+cat >"$profile/user.js" <<'EOF'
+user_pref("network.trr.mode", 5);
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("browser.startup.homepage_override.mstone", "ignore");
+user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
+EOF
+
+firefox --new-instance --profile "$profile" "$PROBE" >/dev/null 2>&1 &
+browser=$!
+say "Complete the login in the browser window${vpn_paused:+. Mullvad is paused until you finish}"
+
+deadline=$((SECONDS + TIMEOUT))
+while kill -0 "$browser" 2>/dev/null && [ "$SECONDS" -lt "$deadline" ]; do
+  sleep 3
+  if probe; then
+    say "Connected${vpn_paused:+. Restoring Mullvad}"
+    exit 0
+  fi
+done
+
+say "Login not completed${vpn_paused:+. Restoring Mullvad}"
+exit 1

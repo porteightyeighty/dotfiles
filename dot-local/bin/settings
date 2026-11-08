@@ -16,9 +16,10 @@ pick() {
   printf '%s\n' "${LABELS[@]}" | fuzzel --dmenu --index --prompt="$1> " || true
 }
 
-LABELS=( "Wi-Fi" "Bluetooth" "Audio" "Theme" "Power" "Disks" "GNOME Settings" )
+LABELS=( "Wi-Fi" "Wi-Fi Login" "Bluetooth" "Audio" "Theme" "Power" "Disks" "GNOME Settings" )
 ACTIONS=(
   "picker wifitui"
+  "wifi-login"
   "picker bluetui"
   "picker wiremix"
   "theme-set"
