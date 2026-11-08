@@ -227,6 +227,10 @@ lib.mkMerge [
     Install.WantedBy = [ "default.target" ];
     Service = {
       Type = "forking";
+      # Without this the server inherits the login session's cwd; if that dir
+      # is later deleted every pane it spawns has a dead cwd ("shell-init:
+      # error retrieving current directory").
+      WorkingDirectory = "%h";
       ExecStart = "${config.programs.tmux.package}/bin/tmux start-server";
       ExecStop = "${config.programs.tmux.package}/bin/tmux kill-server";
       RemainAfterExit = true;
