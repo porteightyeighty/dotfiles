@@ -13,6 +13,8 @@ return {
 				"java-test",
 				"google-java-format",
 				"checkstyle",
+				"ruff",
+				"prettier",
 			})
 			require("mason-tool-installer").setup({
 				ensure_installed = mason_names,

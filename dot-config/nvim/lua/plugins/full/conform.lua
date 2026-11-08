@@ -41,9 +41,14 @@ return { -- Autoformat
 			apex = { "prettier" },
 			java = { "google-java-format" },
 			xml = { "xmllint" },
-			--
-			-- You can use 'stop_after_first' to run the first available formatter from the list
-			-- javascript = { "prettierd", "prettier", stop_after_first = true },
+			css = { "prettier" },
+			html = { "prettier" },
+			javascript = { "prettier" },
+			javascriptreact = { "prettier" },
+			json = { "prettier" },
+			typescript = { "prettier" },
+			typescriptreact = { "prettier" },
+			vue = { "prettier" },
 		},
 	},
 }
