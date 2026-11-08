@@ -57,7 +57,6 @@ lib.mkMerge [
     neovim
     tree-sitter
     python3
-    opencode
 
     nodejs_24
     prettier
