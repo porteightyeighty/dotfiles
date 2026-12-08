@@ -9,8 +9,17 @@ local function operator_w()
 	local offset = str.initPos(line, pos[2])
 
 	if vim.v.operator == "c" and line:find("^%S", pos[2] + 1) then
+		local count = vim.v.count1
+		-- spider only knows ASCII words; use Vim's `e` for anything else
+		if line:match(count == 1 and "^%S+" or "^.+", pos[2] + 1):find("[\128-\255]") then
+			local word_end = vim.fn.matchend(line, [[\k\+\|\%(\k\@!\S\)\+]], pos[2])
+			if word_end == pos[2] + 1 + vim.str_utf_end(line, pos[2] + 1) then count = count - 1 end
+			vim.cmd.normal { "v" .. (count > 0 and count .. "e" or ""), bang = true }
+			return
+		end
+
 		offset = offset - 1 -- so a word's last character counts as its end
-		for _ = 1, vim.v.count1 do
+		for _ = 1, count do
 			local found = next_pos(line, offset, "e", opts)
 			while not found and row < vim.api.nvim_buf_line_count(0) do
 				row = row + 1
