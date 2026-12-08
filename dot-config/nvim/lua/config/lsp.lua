@@ -57,6 +57,7 @@ vim.lsp.enable("nixd") -- from home.nix; Mason lacks it
 
 vim.diagnostic.config({
 	virtual_text = true,
+	severity_sort = true,
 })
 
 vim.api.nvim_create_autocmd("LspAttach", {
