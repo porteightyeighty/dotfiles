@@ -23,7 +23,7 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 		local mark = vim.api.nvim_buf_get_mark(0, '"')
 		local lcount = vim.api.nvim_buf_line_count(0)
 		local line = mark[1]
-		local ft = vim.bo.filetype
+		local ft = vim.filetype.match({ buf = 0 }) -- filetype is not set yet for the first file
 		if
 			line > 0
 			and line <= lcount
