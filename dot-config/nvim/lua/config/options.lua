@@ -35,6 +35,7 @@ vim.opt.showmatch = true
 vim.opt.matchtime = 2 -- How long to show matching bracket
 
 vim.opt.completeopt = "menuone,noinsert,noselect" -- Completion options
+vim.opt.winborder = "rounded"
 vim.opt.showmode = false -- Don't show mode in command line
 vim.opt.pumheight = 10 -- Popup menu height
 vim.opt.pumblend = 10 -- Popup menu transparency
@@ -57,6 +58,7 @@ vim.opt.splitright = true -- vertical splits
 vim.opt.splitbelow = true -- horizontal splits
 
 -- preview substitions (:%s/foo/bar)
+vim.opt.splitkeep = "screen" -- keep text in place when splits open
 vim.opt.inccommand = "split"
 
 -- if performing an operation that would fail due to unsaved changes in the buffer (like `:q`),

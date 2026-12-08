@@ -22,3 +22,13 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 		end
 	end,
 })
+
+-- Even out splits when the terminal or tmux pane resizes
+vim.api.nvim_create_autocmd("VimResized", {
+	group = augroup,
+	callback = function()
+		local tab = vim.api.nvim_get_current_tabpage()
+		vim.cmd("tabdo wincmd =")
+		vim.api.nvim_set_current_tabpage(tab)
+	end,
+})
