@@ -26,8 +26,24 @@ hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }), { descrip
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu), { description = "Launcher (fuzzel)" })
 hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("settings"), { description = "Settings" })
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Pseudo-tile" })
+-- Resets to dwindle on `hyprctl reload`, matching looknfeel.lua.
+local layout = "dwindle"
+hl.bind(mainMod .. " + O", function()
+	layout = layout == "dwindle" and "master" or "dwindle"
+	hl.config({ general = { layout = layout } })
+end, { description = "Toggle layout (dwindle/master)" })
 -- Moved off SUPER+J, now "focus down" — colliding binds both fire.
-hl.bind(mainMod .. " + SHIFT + T", hl.dsp.layout("togglesplit"), { description = "Toggle split (dwindle)" }) -- dwindle only
+hl.bind(mainMod .. " + SHIFT + T", function()
+	if layout == "master" then
+		-- All-master with an empty stack = equal rows/columns.
+		-- shortcut: assumes <=10 windows per workspace, raise if needed.
+		for _ = 1, 10 do hl.dispatch(hl.dsp.layout("addmaster")) end
+		hl.dispatch(hl.dsp.layout("orientationcycle left top"))
+	else
+		hl.dispatch(hl.dsp.layout("togglesplit"))
+		hl.dispatch(hl.dsp.layout("splitratio 1 exact"))
+	end
+end, { description = "Flip split/orientation, evened" })
 hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("hypr-bindings"), { description = "Keybinding cheatsheet" })
 
 -- fullscreen covers the bar; maximized fills the layout slot but keeps gaps,

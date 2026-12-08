@@ -128,6 +128,7 @@ hl.config({
 hl.config({
     master = {
         new_status = "master",
+        allow_small_split = true, -- else addmaster stops at 2 and thirds fail
     },
 })
 
