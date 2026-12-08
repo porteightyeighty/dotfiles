@@ -21,8 +21,9 @@ return {
 			require("mason-tool-installer").setup({
 				ensure_installed = mason_names,
 				auto_update = false,
-				run_on_start = true,
+				run_on_start = false, -- waits for VimEnter, already past when opening from the dashboard
 			})
+			require("mason-tool-installer").check_install()
 		end,
 	},
 }
