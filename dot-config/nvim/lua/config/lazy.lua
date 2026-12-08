@@ -26,10 +26,17 @@ if profile == "full" then
 	table.insert(spec, { import = "plugins.full" })
 end
 
+local vscode_plugins = { ["flash.nvim"] = true, ["mini.nvim"] = true, ["nvim-spider"] = true }
+
 -- Setup lazy.nvim
 require("lazy").setup({
 	spec = spec,
+	-- cond, not a smaller spec: lazy prunes plugins missing from the spec from the lockfile.
+	defaults = {
+		cond = vim.g.vscode and function(plugin) return vscode_plugins[plugin.name] == true end or nil,
+	},
+	install = { missing = not vim.g.vscode },
 	-- Configure any other settings here. See the documentation for more details.
 	-- automatically check for plugin updates
-	checker = { enabled = true },
+	checker = { enabled = not vim.g.vscode },
 })

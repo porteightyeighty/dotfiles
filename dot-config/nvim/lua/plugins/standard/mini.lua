@@ -4,6 +4,22 @@ return {
 	event = "VeryLazy",
 	config = function()
 		require("mini.ai").setup({})
+		require("mini.surround").setup({
+			mappings = {
+				add = "gsa",
+				delete = "gsd",
+				find = "gsf",
+				find_left = "gsF",
+				highlight = "gsh",
+				replace = "gsr",
+				update_n_lines = "gsn",
+			},
+		})
+
+		if vim.g.vscode then
+			return
+		end
+
 		require("mini.bracketed").setup({})
 		local miniclue = require("mini.clue")
 		miniclue.setup({
@@ -74,17 +90,6 @@ return {
 				gen_loader.from_runtime("snippets"),
 				-- Load user snippets from ~/.config/nvim/snippets/{lang}.json
 				gen_loader.from_lang(),
-			},
-		})
-		require("mini.surround").setup({
-			mappings = {
-				add = "gsa",
-				delete = "gsd",
-				find = "gsf",
-				find_left = "gsF",
-				highlight = "gsh",
-				replace = "gsr",
-				update_n_lines = "gsn",
 			},
 		})
 	end,
