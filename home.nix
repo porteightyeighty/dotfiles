@@ -472,6 +472,9 @@ lib.mkMerge [
   home.file.".local/bin/wifi-login" = lib.mkIf isDesktop {
     source = link "dot-local/bin/wifi-login";
   };
+  home.file.".local/bin/dialogue-boost" = lib.mkIf isDesktop {
+    source = link "dot-local/bin/dialogue-boost";
+  };
   home.file.".gitignore_global".source = link "dot-gitignore_global";
   home.file.".npmrc".source = link "dot-npmrc";
 
@@ -507,6 +510,9 @@ lib.mkMerge [
   };
   xdg.configFile."fuzzel" = lib.mkIf isDesktop {
     source = link "dot-config/fuzzel";
+  };
+  xdg.configFile."pipewire" = lib.mkIf isDesktop {
+    source = link "dot-config/pipewire";
   };
   # opencode is installed on both OSes, so this is not platform-gated.
   xdg.configFile."opencode" = {

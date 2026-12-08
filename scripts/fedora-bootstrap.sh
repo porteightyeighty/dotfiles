@@ -24,6 +24,7 @@ SYSTEM_PKGS=(
   xdg-user-dirs
   swaylock       # lock screen — see the PAM note above
   mate-polkit    # polkit agent — see the PAM note above
+  ladspa-swh-plugins  # compressor and limiter for dialogue-boost
 )
 
 echo "==> Installing system packages"

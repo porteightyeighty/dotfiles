@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Toggle dot-config/pipewire/filter-chain.conf.d/dialogue-boost.conf.
+# Start/stop only: `disable` would also disable pipewire.socket via the unit's Also=.
+set -euo pipefail
+
+unit=filter-chain.service
+
+if systemctl --user is-active -q "$unit"; then
+  systemctl --user stop "$unit"
+  notify-send -t 2000 "Dialogue Boost" "Off"
+  exit 0
+fi
+
+systemctl --user start "$unit"
+sleep 0.5
+if systemctl --user is-active -q "$unit"; then
+  notify-send -t 2000 "Dialogue Boost" "On"
+else
+  systemctl --user stop "$unit"
+  notify-send -u critical "Dialogue Boost" "Failed to start. Is ladspa-swh-plugins installed?"
+  exit 1
+fi
