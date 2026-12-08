@@ -17,7 +17,6 @@ return {
 				"java-test",
 				"google-java-format",
 				"checkstyle",
-				"ruff",
 				"prettier",
 				"stylua",
 				"shellcheck",
