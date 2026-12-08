@@ -103,6 +103,10 @@ let
     text-ver-color=${h "ok"}
     text-wrong-color=${h "error"}
     text-clear-color=${h "warn"}
+  '' + lib.optionalString (p ? wallpaper) ''
+
+    image=~/.config/theme/current/wallpaper
+    scaling=fill
   '';
 
   btopTheme = ''
