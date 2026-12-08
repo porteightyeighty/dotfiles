@@ -20,6 +20,20 @@ if [ $# -eq 0 ]; then
   exit 0
 fi
 
+if [ "$1" = toggle ]; then
+  # Re-run under a lock so quick presses queue and each sees the last one's
+  # result. -o: the swaybg this spawns must not inherit the lock.
+  if [ -z "${THEME_SET_LOCKED:-}" ]; then
+    THEME_SET_LOCKED=1 exec flock -o "${XDG_RUNTIME_DIR:-/tmp}/theme-set.lock" "$0" toggle
+  fi
+  if [ "$(cat "$CURRENT/scheme" 2>/dev/null)" = light ]; then
+    set -- rose-pine
+  else
+    set -- rose-pine-dawn
+  fi
+fi
+unset THEME_SET_LOCKED
+
 THEME="$1"
 DIR="$THEMES/$THEME"
 
@@ -32,7 +46,7 @@ fi
 
 # Every consumer reads one of these; a half-built theme would leave the desktop
 # in a mixed state, so check before touching the symlink.
-for f in palette.css palette.lua mako.conf fuzzel.conf foot.ini swaylock.conf background; do
+for f in palette.css palette.lua mako.conf fuzzel.conf foot.ini swaylock.conf background scheme; do
   [ -f "$DIR/$f" ] || { echo "theme-set: '$THEME' is missing $f" >&2; exit 1; }
 done
 
@@ -56,7 +70,21 @@ if [ -f "$DIR/btop.theme" ]; then
   fi
 fi
 
+# These gsettings keys are deliberately not in home.nix: hms would revert them.
+apply_scheme() {
+  local scheme=prefer-dark gtk=adw-gtk3-dark icons=Papirus-Dark signal=USR1
+  if [ "$(cat "$DIR/scheme")" = light ]; then
+    scheme=prefer-light gtk=adw-gtk3 icons=Papirus-Light signal=USR2
+  fi
+  gsettings set org.gnome.desktop.interface color-scheme "$scheme" 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface gtk-theme "$gtk" 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface icon-theme "$icons" 2>/dev/null || true
+  pkill "-$signal" -u "$(id -u)" -x foot 2>/dev/null || true
+}
+
 reload() {
+  apply_scheme
+
   # killall/pkill match `comm`, which the nix wrapper makes .waybar-wrapped.
   pidof waybar >/dev/null && kill -SIGUSR2 $(pidof waybar) 2>/dev/null || true
   makoctl reload        2>/dev/null || true
