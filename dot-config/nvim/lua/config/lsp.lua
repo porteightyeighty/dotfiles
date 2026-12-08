@@ -1,14 +1,5 @@
 local servers = require("config.servers")
 
-vim.lsp.config("*", {
-	before_init = function(params)
-		-- get_lsp_capabilities() only returns blink's completion additions; merging keeps
-		-- the default capabilities (publishDiagnostics etc.) intact
-		params.capabilities =
-			vim.tbl_deep_extend("force", params.capabilities, require("blink.cmp").get_lsp_capabilities())
-	end,
-})
-
 -- Prevent html LSP from attaching to Aura component files (lwc_ls handles those)
 vim.lsp.config("html", {
 	root_dir = function(bufnr, on_dir)

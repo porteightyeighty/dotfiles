@@ -1,6 +1,10 @@
 return {
 	{ "mason-org/mason.nvim", cmd = "Mason", opts = {} },
-	{ "neovim/nvim-lspconfig", event = { "BufReadPre", "BufNewFile" } },
+	{
+		"neovim/nvim-lspconfig",
+		event = { "BufReadPre", "BufNewFile" },
+		dependencies = { "saghen/blink.cmp" }, -- registers its LSP capabilities on load
+	},
 	{
 		"WhoIsSethDaniel/mason-tool-installer.nvim",
 		event = { "BufReadPre", "BufNewFile" },
