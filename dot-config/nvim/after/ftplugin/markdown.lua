@@ -58,7 +58,15 @@ local function follow_link()
 		resolved = vim.fn.expand("%:p:h") .. "/" .. path
 	end
 
-	vim.cmd.edit(vim.fn.fnameescape(vim.fn.fnamemodify(resolved, ":p")))
+	resolved = vim.fn.fnamemodify(resolved, ":p")
+
+	local external = { "png", "jpg", "jpeg", "gif", "webp", "svg", "pdf" }
+	if vim.list_contains(external, vim.fn.fnamemodify(resolved, ":e"):lower()) then
+		pcall(vim.ui.open, resolved)
+		return
+	end
+
+	vim.cmd.edit(vim.fn.fnameescape(resolved))
 end
 
 vim.keymap.set("n", "gx", follow_link, { buffer = true, desc = "Follow markdown link / open file" })
