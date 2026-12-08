@@ -45,10 +45,10 @@ vim.keymap.set("n", "<C-Right>", ":vertical resize +2<CR>", { desc = "Increase w
 ---------------------
 
 -- I really struggle not to keep shift held down while executing these commands, so papering over the cracks with this!
-vim.cmd("command! Wq wq")
-vim.cmd("command! WQ wq")
-vim.cmd("command! W w")
-vim.cmd("command! Q quit")
+vim.cmd("command! -bang Wq wq<bang>")
+vim.cmd("command! -bang WQ wq<bang>")
+vim.cmd("command! -bang W w<bang>")
+vim.cmd("command! -bang Q quit<bang>")
 
 -- Disable the command-line window (q: / q/ / q?) — almost always a typo.
 -- Still reachable via <C-f> from within command-line or search mode.
