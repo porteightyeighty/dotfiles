@@ -63,10 +63,12 @@ no tests, no CI — verification is running the switch.
   `~/.config/swaylock/config` is *generated* by `theme-set` (base + theme). Edit
   the base, never the generated file.
 - **Themes**: source of truth is `dot-config/themes/<name>/palette.nix` (14
-  slots + optional `foot` overrides + optional `wallpaper`). Nix renders the
+  slots + optional `foot` overrides, `light = true` and `wallpaper`). Nix renders the
   consumer files at `hms`; `theme-set` repoints `~/.config/theme/current` with
-  no rebuild. Colour tweaks need `hms`; switching does not. foot reads its
-  colours only at startup, so a switch affects new windows.
+  no rebuild. Colour tweaks need `hms`; switching does not. Open
+  foot windows follow light/dark; dark-to-dark switches only affect new ones.
+  `theme-set` owns the GTK `gsettings` keys, so keep `gtk.theme`, `iconTheme`
+  and `colorScheme` out of `home.nix`.
 - **swaylock and mate-polkit come from dnf, not nix** (`scripts/fedora-bootstrap.sh`):
   a setuid PAM helper cannot exist in the store, so a nix-built locker rejects
   every correct password. Don't move them into `home.packages`.

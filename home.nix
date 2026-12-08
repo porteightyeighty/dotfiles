@@ -82,6 +82,8 @@ lib.mkMerge [
     hyprland
     foot           # Wayland terminal — SUPER+Q, fuzzel, picker. macOS keeps ghostty.
     fuzzel         # $menu — SUPER+SPACE
+    adw-gtk3       # GTK theme and icons, selected at runtime by theme-set
+    papirus-icon-theme
     brightnessctl  # XF86MonBrightness binds
     playerctl      # XF86Audio{Next,Prev,Play} binds
     swayosd        # on-screen volume/brightness indicator for the XF86 binds
@@ -369,31 +371,18 @@ lib.mkMerge [
   # fontconfig covering nix-installed fonts, so GUI apps resolve them by name.
   fonts.fontconfig.enable = lib.mkIf isDesktop true;
 
-  # GTK apps (portal file dialogs, nautilus) and swayosd, which has no colours
-  # of its own beyond style.css and otherwise renders light against everything
-  # else. No Tokyo Night GTK theme exists any more — both nixpkgs ports were
-  # removed with gtk-engine-murrine — so adw-gtk3-dark plus prefer-dark.
+  # color-scheme, gtk-theme and icon-theme are left out on purpose: theme-set
+  # owns them through gsettings, and home-manager would revert them every switch.
+  # No Tokyo Night GTK theme exists any more — both nixpkgs ports were removed
+  # with gtk-engine-murrine — so adw-gtk3, light or dark, for every theme.
   gtk = lib.mkIf isDesktop {
     enable = true;
 
-    # libadwaita (GTK4) follows color-scheme and ignores prefer-dark.
-    colorScheme = "dark";
-
-    theme       = { name = "adw-gtk3-dark";            package = pkgs.adw-gtk3; };
-    iconTheme   = { name = "Papirus-Dark";             package = pkgs.papirus-icon-theme; };
-    cursorTheme = { name = "Bibata-Modern-Classic";    package = pkgs.bibata-cursors; size = 24; };
-
-    # settings.ini, so this works without dconf.
-    gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
-    gtk4.extraConfig.gtk-application-prefer-dark-theme = 1;
-
-    # home-manager writes the enum's ordinal (2); GTK's settings.ini parser
-    # wants the nick, and warns on every GTK4 app start otherwise.
-    gtk4.extraConfig.gtk-interface-color-scheme = "dark";
+    cursorTheme = { name = "Bibata-Modern-Classic"; package = pkgs.bibata-cursors; size = 24; };
 
     # Defaults to null upstream now; adw-gtk3 does ship gtk-4.0 assets, so keep
-    # GTK4 pointed at it deliberately rather than by deprecated default.
-    gtk4.theme = { name = "adw-gtk3-dark"; package = pkgs.adw-gtk3; };
+    # GTK4 pointed at it deliberately. Its CSS follows color-scheme.
+    gtk4.theme = { name = "adw-gtk3"; package = pkgs.adw-gtk3; };
   };
 
   # Portals: screenshare, file pickers, xdg-open. From nix so the hyprland

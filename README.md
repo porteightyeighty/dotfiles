@@ -112,6 +112,7 @@ whatever `~/.config/theme/current` points at.
 ```bash
 theme-set                 # list, marking the active one with *
 theme-set rose-pine-moon  # switch
+theme-set toggle          # rose-pine-dawn <-> rose-pine, also SUPER+CTRL+T
 ```
 
 Shipped: `rose-pine` (default), `rose-pine-moon`, `rose-pine-dawn` (light) and
@@ -129,11 +130,16 @@ Generated at build time, selected at runtime; switching needs no rebuild:
 | btop | `themes/current.theme` symlink |
 | swaylock | **the one exception** — no include directive, so `theme-set` concatenates `swaylock.base` with the theme into `~/.config/swaylock/config`. Edit the base, not the generated file. |
 
-GTK apps (the portal file dialogs, nautilus) are pinned to adw-gtk3-dark by
-`gtk.*` in `home.nix`, deliberately outside the switch — see the backlog for
-why. Ghostty (macOS) and nvim keep their own themes.
+`theme-set` also sets the GTK theme, icons and system light/dark preference
+through `gsettings`, and flips open foot windows. After the first `hms` on a
+machine, run `theme-set rose-pine` once from inside Hyprland to set them.
 
-Adding a theme is a `palette.nix` (14 colour slots, optional `foot` overrides)
+nvim follows light/dark through the terminal background, always in Rosé Pine
+colours; `<leader>tt` pins that session until restart. Ghostty (macOS) keeps
+its own theme.
+
+Adding a theme is a `palette.nix` (14 colour slots, optional `foot` overrides,
+`light = true` for a light theme)
 plus an optional `wallpaper`, then `hms`. `docs/hyprland-backlog.md` records
 what was considered and skipped.
 

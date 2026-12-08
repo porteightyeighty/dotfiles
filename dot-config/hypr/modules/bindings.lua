@@ -212,6 +212,8 @@ hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("picker wifitui"), { descripti
 hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd("picker bluetui"), { description = "Bluetooth picker (bluetui)" })
 hl.bind(mainMod .. " + CTRL + A", hl.dsp.exec_cmd("picker wiremix"), { description = "Audio picker (wiremix)" })
 
+hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd("theme-set toggle"), { description = "Toggle light/dark" })
+
 -- Laptop multimedia keys, routed through swayosd-client so each press draws an
 -- OSD. swayosd drives WirePlumber itself, but not brightness: its --brightness
 -- needs a system-wide udev rule and this is not NixOS. So brightnessctl does

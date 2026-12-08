@@ -50,14 +50,9 @@ fuzzel, swayosd, btop and the swaybg wallpaper.
 
 Still open:
 
-- **GTK is outside the switch.** `gtk.*` in `home.nix` pins adw-gtk3-dark for
-  every theme. Wiring it into `theme-set` would mean runtime `gsettings` writes
-  that the next `hms` silently reverts. The visible cost is `rose-pine-dawn`:
-  a light bar against dark GTK file dialogs.
-- **Ghostty (macOS) and nvim are not themed by it**, deliberately. nvim happens
-  to match the default anyway — it is already on `rose-pine-main`, and its
-  `<leader>tt` toggle mirrors `rose-pine` / `rose-pine-dawn`. Ghostty stays on
-  Dracula+.
+- **Ghostty (macOS) and nvim are not themed by it**, deliberately. nvim follows
+  light/dark through the terminal background, always in Rosé Pine colours.
+  Ghostty stays on Dracula+.
 - **No wallpapers ship.** Every theme falls back to its flat `background`
   colour. Drop an image at `themes/<name>/wallpaper` to change that.
 
