@@ -8,14 +8,24 @@ return {
 			true,
 			true
 		)
-		vim.list_extend(bundles, vim.fn.glob(mason_share .. "/java-test/*.jar", true, true))
+		-- not OSGi bundles; jdtls can't load them
+		local excluded = {
+			["com.microsoft.java.test.runner-jar-with-dependencies.jar"] = true,
+			["jacocoagent.jar"] = true,
+		}
+		for _, jar in ipairs(vim.fn.glob(mason_share .. "/java-test/*.jar", true, true)) do
+			if not excluded[vim.fs.basename(jar)] then
+				table.insert(bundles, jar)
+			end
+		end
 
 		vim.api.nvim_create_autocmd("FileType", {
 			pattern = "java",
 			callback = function()
 				local root = vim.fs.root(0, { "gradlew", "mvnw", "pom.xml", "build.gradle", ".git" })
 					or vim.fn.getcwd()
-				local workspace = vim.fn.stdpath("cache") .. "/jdtls-workspaces/" .. vim.fn.fnamemodify(root, ":t")
+				local name = vim.fn.fnamemodify(root, ":t") .. "-" .. vim.fn.sha256(root):sub(1, 8)
+				local workspace = vim.fn.stdpath("cache") .. "/jdtls-workspaces/" .. name
 
 				require("jdtls").start_or_attach({
 					cmd = { vim.fn.stdpath("data") .. "/mason/bin/jdtls", "-data", workspace },
