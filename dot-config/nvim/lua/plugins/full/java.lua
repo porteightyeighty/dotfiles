@@ -3,11 +3,8 @@ return {
 	ft = "java",
 	config = function()
 		local mason_share = vim.fn.stdpath("data") .. "/mason/share"
-		local bundles = vim.fn.glob(
-			mason_share .. "/java-debug-adapter/com.microsoft.java.debug.plugin-*.jar",
-			true,
-			true
-		)
+		local bundles =
+			vim.fn.glob(mason_share .. "/java-debug-adapter/com.microsoft.java.debug.plugin-*.jar", true, true)
 		-- not OSGi bundles; jdtls can't load them
 		local excluded = {
 			["com.microsoft.java.test.runner-jar-with-dependencies.jar"] = true,
@@ -22,8 +19,7 @@ return {
 		vim.api.nvim_create_autocmd("FileType", {
 			pattern = "java",
 			callback = function()
-				local root = vim.fs.root(0, { "gradlew", "mvnw", "pom.xml", "build.gradle", ".git" })
-					or vim.fn.getcwd()
+				local root = vim.fs.root(0, { "gradlew", "mvnw", "pom.xml", "build.gradle", ".git" }) or vim.fn.getcwd()
 				local name = vim.fn.fnamemodify(root, ":t") .. "-" .. vim.fn.sha256(root):sub(1, 8)
 				local workspace = vim.fn.stdpath("cache") .. "/jdtls-workspaces/" .. name
 

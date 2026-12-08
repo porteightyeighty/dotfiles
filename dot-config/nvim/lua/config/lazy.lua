@@ -6,7 +6,7 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 	if vim.v.shell_error ~= 0 then
 		vim.api.nvim_echo({
 			{ "Failed to clone lazy.nvim:\n", "ErrorMsg" },
-			{ out,                            "WarningMsg" },
+			{ out, "WarningMsg" },
 			{ "\nPress any key to exit..." },
 		}, true, {})
 		vim.fn.getchar()
@@ -43,7 +43,9 @@ require("lazy").setup({
 	spec = spec,
 	-- cond, not a smaller spec: lazy prunes plugins missing from the spec from the lockfile.
 	defaults = {
-		cond = vim.g.vscode and function(plugin) return vscode_plugins[plugin.name] == true end or nil,
+		cond = vim.g.vscode and function(plugin)
+			return vscode_plugins[plugin.name] == true
+		end or nil,
 	},
 	install = { missing = not vim.g.vscode },
 	-- Configure any other settings here. See the documentation for more details.
