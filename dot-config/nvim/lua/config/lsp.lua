@@ -20,6 +20,9 @@ vim.lsp.config("html", {
 	end,
 })
 
+-- Crashes on initialize without a root
+vim.lsp.config("lwc_ls", { workspace_required = true })
+
 -- Vue SFCs: vue_ls handles template/style, vtsls handles TypeScript in <script>
 vim.lsp.config("vtsls", {
 	filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact", "vue" },
