@@ -1,7 +1,13 @@
 return {
 	"folke/persistence.nvim",
 	event = "BufReadPre",
-	opts = {},
+	config = function()
+		require("persistence").setup()
+		-- Headless runs must not overwrite the real session
+		if #vim.api.nvim_list_uis() == 0 then
+			require("persistence").stop()
+		end
+	end,
 	keys = {
 		{
 			"<leader>qs",
