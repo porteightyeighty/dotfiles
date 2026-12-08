@@ -1,4 +1,5 @@
 {
+  light = true;
   bg = "#faf4ed";
   bg_alt = "#fffaf3";
   bg_over = "#f2e9e1";
@@ -14,6 +15,6 @@
   rose = "#d7827e";
   pine = "#286983";
   foot = {
-    regular0 = "fg";
+    regular0 = "fg"; # so "black" reads as black
   };
 }

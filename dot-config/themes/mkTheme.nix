@@ -3,14 +3,7 @@ name: p:
 let
   hex = c: lib.removePrefix "#" c;
   h = slot: hex p.${slot};
-  foot = {
-    regular0 = "bg_alt";
-    ansi4 = "pine";
-    ansi5 = "accent";
-    ansi6 = "accent_alt";
-  } // (p.foot or { });
-  hf = attr: h foot.${attr};
-  lightRegular0 = foot.regular0 == "fg";
+  scheme = if p.light or false then "light" else "dark";
 
   paletteCss = ''
     /* ${name} — GTK3 (waybar) and GTK4 (swayosd) both resolve this. */
@@ -150,44 +143,54 @@ let
     theme[upload_end]="${p.error}"
   '';
 
-  footHeader =
-    if lightRegular0 then ''
-      # ${name} — foot palette (included via ~/.config/theme/current/foot.ini).
-      # Light theme: regular0 takes the dark fg rather than bg-alt, so "black" reads
-      # as black. Colours mirror palette.css; [colors-dark] since [colors] is
-      # deprecated in 1.26+ (the section name is just a slot, not a light/dark claim).
-    '' else ''
-      # ${name} — foot palette (included via ~/.config/theme/current/foot.ini).
-      # Colours mirror palette.css; [colors-dark] since [colors] is deprecated in 1.26+.
+  footColors = section: c:
+    let
+      h = slot: hex c.${slot};
+      foot = {
+        regular0 = "bg_alt";
+        ansi4 = "pine";
+        ansi5 = "accent";
+        ansi6 = "accent_alt";
+      } // (c.foot or { });
+      hf = attr: h foot.${attr};
+    in
+    ''
+
+      [${section}]
+      background=${h "bg"}
+      foreground=${h "fg"}
+
+      regular0=${hf "regular0"}
+      regular1=${h "error"}
+      regular2=${h "ok"}
+      regular3=${h "warn"}
+      regular4=${hf "ansi4"}
+      regular5=${hf "ansi5"}
+      regular6=${hf "ansi6"}
+      regular7=${h "fg_dim"}
+
+      bright0=${h "fg_muted"}
+      bright1=${h "error"}
+      bright2=${h "ok"}
+      bright3=${h "warn"}
+      bright4=${hf "ansi4"}
+      bright5=${hf "ansi5"}
+      bright6=${hf "ansi6"}
+      bright7=${h "fg"}
+
+      selection-background=${h "bg_over"}
+      selection-foreground=${h "fg"}
+      cursor=${h "bg"} ${h "accent"}
     '';
 
-  footIni = footHeader + ''
-    [colors-dark]
-    background=${h "bg"}
-    foreground=${h "fg"}
-
-    regular0=${hf "regular0"}
-    regular1=${h "error"}
-    regular2=${h "ok"}
-    regular3=${h "warn"}
-    regular4=${hf "ansi4"}
-    regular5=${hf "ansi5"}
-    regular6=${hf "ansi6"}
-    regular7=${h "fg_dim"}
-
-    bright0=${h "fg_muted"}
-    bright1=${h "error"}
-    bright2=${h "ok"}
-    bright3=${h "warn"}
-    bright4=${hf "ansi4"}
-    bright5=${hf "ansi5"}
-    bright6=${hf "ansi6"}
-    bright7=${h "fg"}
-
-    selection-background=${h "bg_over"}
-    selection-foreground=${h "fg"}
-    cursor=${h "bg"} ${h "accent"}
-  '';
+  # Both slots are filled so theme-set can flip open windows by signal; the one
+  # this theme doesn't use holds its toggle counterpart.
+  footIni = ''
+    # ${name} — foot palette (included via ~/.config/theme/current/foot.ini).
+    initial-color-theme=${scheme}
+  ''
+  + footColors "colors-dark" (if scheme == "dark" then p else import ./rose-pine/palette.nix)
+  + footColors "colors-light" (if scheme == "light" then p else import ./rose-pine-dawn/palette.nix);
 
   background = "${p.bg}\n";
 
@@ -200,6 +203,7 @@ let
     "btop.theme" = btopTheme;
     "foot.ini" = footIni;
     "background" = background;
+    "scheme" = "${scheme}\n";
   };
 in
 pkgs.runCommand "theme-${name}" { } ''
