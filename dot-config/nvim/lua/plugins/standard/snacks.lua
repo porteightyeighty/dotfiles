@@ -95,6 +95,13 @@ return {
 			desc = "[/] Fuzzy Find in Buffer",
 		},
 		{
+			"<leader>gg",
+			function()
+				Snacks.lazygit()
+			end,
+			desc = "[G]it Lazy[g]it",
+		},
+		{
 			"<leader>nh",
 			function()
 				Snacks.notifier.show_history()
