@@ -64,6 +64,14 @@ return {
 				desc = "[D]ebug: Run [L]ast",
 			},
 			{
+				"<leader>dt",
+				function()
+					require("dap").terminate()
+					require("dapui").close()
+				end,
+				desc = "[D]ebug: [T]erminate",
+			},
+			{
 				"<leader>du",
 				function()
 					require("dapui").toggle()
@@ -92,7 +100,7 @@ return {
 				},
 			})
 
-			-- Automatically open/close DAP UI
+			-- Automatically open DAP UI
 			dap.listeners.before.attach.dapui_config = function()
 				dapui.open()
 			end
