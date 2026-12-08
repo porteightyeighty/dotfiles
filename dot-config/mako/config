@@ -3,9 +3,9 @@
 # Colours (including the per-urgency border overrides) come from the theme.
 include=~/.config/theme/current/mako.conf
 
-font=MonaspiceAr Nerd Font 11
-border-size=1
-border-radius=4
+font=Inter 11
+border-size=2
+border-radius=10
 padding=12
 margin=10
 width=360
