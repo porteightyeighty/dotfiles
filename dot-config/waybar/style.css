@@ -17,6 +17,16 @@
 window#waybar {
   background: alpha(@bg, 0.92);
   color: @fg;
+  border: 1px solid @line;
+  border-radius: 10px;
+}
+
+.modules-left {
+  margin-left: 6px;
+}
+
+.modules-right {
+  margin-right: 6px;
 }
 
 #workspaces button {

@@ -47,7 +47,7 @@ hl.window_rule({
     float             = true,
     pin               = true,
     size              = { 600, 338 },
-    move              = { "(monitor_w-window_w-40)", "(monitor_h*0.04)" },
+    move              = { "(monitor_w-window_w-40)", "(monitor_h*0.05)" },
     keep_aspect_ratio = true,
     border_size       = 0,
 })
