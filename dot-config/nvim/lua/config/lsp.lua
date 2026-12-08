@@ -72,13 +72,11 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 		-- Navigation
 		map("n", "gd", vim.lsp.buf.definition, "[G]oto [D]efinition")
-		map("n", "gr", vim.lsp.buf.references, "[G]oto [R]eferences")
 		map("n", "gI", vim.lsp.buf.implementation, "[G]oto [I]mplementation")
 		map("n", "gD", vim.lsp.buf.declaration, "[G]oto [D]eclaration")
 
 		-- Documentation
 		map("n", "K", vim.lsp.buf.hover, "Hover Documentation")
-		map("n", "<C-K>", vim.lsp.buf.signature_help, "Signature Help")
 
 		-- Rename
 		map("n", "<leader>rn", vim.lsp.buf.rename, "[R]e[n]ame")
