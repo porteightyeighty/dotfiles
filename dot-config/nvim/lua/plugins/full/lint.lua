@@ -8,6 +8,15 @@ return {
 			java = { "checkstyle" },
 		}
 
+		-- nixpkgs ships PMD 6; nvim-lint's defaults are for PMD 7
+		lint.linters.pmd.args = { "-no-cache", "-f", "text", "-R", "rulesets/apex/quickstart.xml", "-d" }
+		lint.linters.pmd.parser = require("lint.parser").from_pattern(
+			"^.+:(%d+):%s+(.+)$",
+			{ "lnum", "message" },
+			nil,
+			{ source = "pmd", severity = vim.diagnostic.severity.WARN }
+		)
+
 		-- checkstyle ships google_checks.xml / sun_checks.xml inside its jar.
 		-- Point it at one of those, or swap for a project-local checkstyle.xml.
 		lint.linters.checkstyle.config_file = "/google_checks.xml"
