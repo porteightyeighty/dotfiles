@@ -1,6 +1,11 @@
 # Neovim
 dot-config/nvim/spell/
 
+# opencode secrets and per-machine files
+dot-config/opencode/service.json
+dot-config/opencode/opencode.json
+dot-config/opencode/skills/
+
 # Claude Code local settings
 .claude/settings.local.json
 
