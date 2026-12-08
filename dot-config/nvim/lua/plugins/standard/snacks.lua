@@ -27,7 +27,7 @@ return {
 		{
 			"<leader>sf",
 			function()
-				Snacks.picker.files({ ignored = true, hidden = false })
+				Snacks.picker.files()
 			end,
 			desc = "[S]earch [F]iles",
 		},
@@ -48,7 +48,7 @@ return {
 		{
 			"<leader>sg",
 			function()
-				Snacks.picker.grep({ ignored = true, hidden = false })
+				Snacks.picker.grep()
 			end,
 			desc = "[S]earch by [G]rep",
 		},
