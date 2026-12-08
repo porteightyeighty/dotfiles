@@ -2,7 +2,7 @@
 -- Falls back to vim's default <cfile> behavior when no link node is found.
 
 local function get_link_destination()
-	local ok, node = pcall(vim.treesitter.get_node)
+	local ok, node = pcall(vim.treesitter.get_node, { ignore_injections = false })
 	if not ok or not node then
 		return nil
 	end
@@ -48,7 +48,7 @@ local function follow_link()
 	end
 
 	-- Strip any anchor fragment before resolving as a file path
-	local path = dest:gsub("#.*$", "")
+	local path = vim.uri_decode((dest:gsub("#.*$", "")))
 
 	-- Resolve relative to the current file's directory
 	local resolved
