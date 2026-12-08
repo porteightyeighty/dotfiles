@@ -18,18 +18,11 @@ return {
 			desc = "Close all folds",
 		},
 		{
-			"zr",
-			function()
-				require("ufo").openFoldsExceptKinds()
-			end,
-			desc = "Fold less",
-		},
-		{
 			"zm",
 			function()
 				require("ufo").closeFoldsWith()
 			end,
-			desc = "Fold more",
+			desc = "Close folds above level [count]",
 		},
 		{
 			"zp",
