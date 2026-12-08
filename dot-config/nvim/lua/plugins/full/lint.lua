@@ -1,6 +1,6 @@
 return {
 	"mfussenegger/nvim-lint",
-	event = { "BufWritePost", "BufReadPost" },
+	event = { "BufReadPre", "BufNewFile" },
 	config = function()
 		local lint = require("lint")
 		lint.linters_by_ft = {
