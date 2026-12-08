@@ -37,7 +37,7 @@ return { -- Autoformat
 		formatters_by_ft = {
 			lua = { "stylua" },
 			-- Conform can also run multiple formatters sequentially
-			python = { "ruff" },
+			python = { "ruff_format" },
 			apex = { "prettier" },
 			java = { "google-java-format" },
 			xml = { "xmllint" },
