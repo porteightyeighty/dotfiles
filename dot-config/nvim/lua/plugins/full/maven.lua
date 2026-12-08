@@ -5,7 +5,7 @@ return {
 		"nvim-lua/plenary.nvim",
 		"MunifTanjim/nui.nvim",
 	},
-	opts = {
-		mvn_executable = "./mvnw",
-	},
+	opts = function()
+		return { mvn_executable = vim.fn.executable("./mvnw") == 1 and "./mvnw" or "mvn" }
+	end,
 }
