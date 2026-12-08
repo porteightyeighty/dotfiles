@@ -34,16 +34,22 @@ hl.bind(mainMod .. " + O", function()
 end, { description = "Toggle layout (dwindle/master)" })
 -- Moved off SUPER+J, now "focus down" — colliding binds both fire.
 hl.bind(mainMod .. " + SHIFT + T", function()
+	hl.dispatch(hl.dsp.layout(layout == "master" and "orientationcycle left top" or "togglesplit"))
+end, { description = "Flip split/orientation" })
+-- shortcut: assumes <=10 windows per workspace, raise if needed.
+local function repeat_layout(msg)
+	for _ = 1, 10 do hl.dispatch(hl.dsp.layout(msg)) end
+end
+hl.bind(mainMod .. " + equal", function()
 	if layout == "master" then
-		-- All-master with an empty stack = equal rows/columns.
-		-- shortcut: assumes <=10 windows per workspace, raise if needed.
-		for _ = 1, 10 do hl.dispatch(hl.dsp.layout("addmaster")) end
-		hl.dispatch(hl.dsp.layout("orientationcycle left top"))
+		repeat_layout("addmaster") -- all-master with an empty stack = equal rows/columns
 	else
-		hl.dispatch(hl.dsp.layout("togglesplit"))
 		hl.dispatch(hl.dsp.layout("splitratio 1 exact"))
 	end
-end, { description = "Flip split/orientation, evened" })
+end, { description = "Even window sizes" })
+hl.bind(mainMod .. " + SHIFT + equal", function()
+	if layout == "master" then repeat_layout("removemaster") end
+end, { description = "Back to one main window (master)" })
 hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("hypr-bindings"), { description = "Keybinding cheatsheet" })
 
 -- fullscreen covers the bar; maximized fills the layout slot but keeps gaps,
