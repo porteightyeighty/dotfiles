@@ -17,6 +17,10 @@ vim.opt.sidescrolloff = 8 -- Keep 8 columns left/right of cursor
 vim.g.have_nerd_font = true
 
 -- Indentation
+vim.opt.expandtab = true
+vim.opt.shiftwidth = 2
+vim.opt.softtabstop = -1
+vim.opt.tabstop = 4
 vim.opt.smartindent = true
 vim.opt.autoindent = true
 
