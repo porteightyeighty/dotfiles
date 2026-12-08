@@ -34,6 +34,13 @@ return {
 						},
 					},
 				})
+
+				vim.keymap.set("n", "<leader>dn", function()
+					require("jdtls").test_nearest_method()
+				end, { buffer = true, desc = "[D]ebug: [N]earest test" })
+				vim.keymap.set("n", "<leader>dN", function()
+					require("jdtls").test_class()
+				end, { buffer = true, desc = "[D]ebug: Test class" })
 			end,
 		})
 	end,
