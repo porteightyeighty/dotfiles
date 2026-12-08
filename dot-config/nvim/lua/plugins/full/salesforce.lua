@@ -6,6 +6,13 @@ return {
 	opts = {
 		enable_hotkeys = false,
 	},
+	config = function(_, opts)
+		require("sf").setup(opts)
+		-- sf.nvim fetches on VimEnter, already past when loaded later
+		if vim.v.vim_did_enter == 1 and vim.fn.executable("sf") == 1 then
+			require("sf").fetch_org_list()
+		end
+	end,
 	keys = {
 		{ "<leader>Ss", "<cmd>SF org setTarget<CR>", desc = "Set target org" },
 		{ "<leader>Sf", "<cmd>SF org fetchList<CR>", desc = "Fetch org list" },
