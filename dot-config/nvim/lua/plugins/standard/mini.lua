@@ -20,7 +20,7 @@ return {
 			return
 		end
 
-		require("mini.bracketed").setup({ treesitter = { suffix = "" } })
+		require("mini.bracketed").setup({ treesitter = { suffix = "" }, comment = { suffix = "" } }) -- keep ]c for diffs
 		local miniclue = require("mini.clue")
 		miniclue.setup({
 			triggers = {

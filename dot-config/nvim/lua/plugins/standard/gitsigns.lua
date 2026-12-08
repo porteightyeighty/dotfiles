@@ -18,7 +18,7 @@ return {
 				},
 			}
 
-			-- Hunk navigation (]c/[c are taken by mini.bracketed comments)
+			-- Hunk navigation (]c/[c only work in diff mode)
 			map("n", "]h", function()
 				gs.nav_hunk("next")
 			end, "Next [H]unk")
