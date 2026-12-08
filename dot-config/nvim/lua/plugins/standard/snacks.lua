@@ -102,6 +102,34 @@ return {
 			desc = "[N]otification [H]istory",
 		},
 		{
+			"<leader>bd",
+			function()
+				Snacks.bufdelete()
+			end,
+			desc = "Close buffer",
+		},
+		{
+			"<leader>bo",
+			function()
+				Snacks.bufdelete.other()
+			end,
+			desc = "Close all other buffers",
+		},
+		{
+			"<leader>bs",
+			function()
+				Snacks.scratch()
+			end,
+			desc = "Toggle scratch buffer",
+		},
+		{
+			"<leader>bS",
+			function()
+				Snacks.scratch.select()
+			end,
+			desc = "Select scratch buffer",
+		},
+		{
 			"\\",
 			function()
 				Snacks.explorer.open()

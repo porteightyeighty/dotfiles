@@ -6,6 +6,6 @@ return {
 	keys = {
 		{ "]t", function() require("todo-comments").jump_next() end, desc = "Next todo comment" },
 		{ "[t", function() require("todo-comments").jump_prev() end, desc = "Previous todo comment" },
-		{ "<leader>st", "<cmd>TodoTrouble<cr>", desc = "[S]earch [T]odos (Trouble)" },
+		{ "<leader>st", function() Snacks.picker.todo_comments() end, desc = "[S]earch [T]odos" },
 	},
 }
