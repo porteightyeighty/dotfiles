@@ -65,7 +65,6 @@ return {
 				{ mode = "x", keys = "<Leader>c", desc = "+Code" },
 				{ mode = "n", keys = "<Leader>d", desc = "+Debug" },
 				{ mode = "n", keys = "<Leader>s", desc = "+Search" },
-				{ mode = "n", keys = "<Leader>w", desc = "+Window" },
 				{ mode = "n", keys = "<Leader>S", desc = "+Salesforce" },
 				{ mode = "n", keys = "<Leader>b", desc = "+Buffer" },
 				{ mode = "n", keys = "<Leader>x", desc = "+Trouble" },
@@ -84,8 +83,6 @@ return {
 		local gen_loader = require("mini.snippets").gen_loader
 		require("mini.snippets").setup({
 			snippets = {
-				-- Load language-matched snippets from friendly-snippets (on runtimepath)
-				gen_loader.from_runtime("snippets"),
 				-- Load user snippets from ~/.config/nvim/snippets/{lang}.json
 				gen_loader.from_lang(),
 			},

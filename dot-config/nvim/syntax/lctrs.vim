@@ -9,13 +9,13 @@ syn keyword lctrsBool true false
 " $-prefixed fresh variables
 syn match lctrsVar /\$\w\+/
 
-" integer literals (incl. negative)
-syn match lctrsNumber /-\?\d\+/
-
 " logic / arithmetic / relational operators (unicode + ascii)
 syn match lctrsOp /[∧∨¬≥≤≠=<>+*/%-]/
 syn match lctrsOp /->/
 syn match lctrsOp /::/
+
+" integer literals (incl. negative)
+syn match lctrsNumber /-\?\d\+/
 
 " the rule guard separator
 syn match lctrsGuard /|/

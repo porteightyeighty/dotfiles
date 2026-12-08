@@ -15,7 +15,6 @@ return {
 	pyright = "pyright",
 	rust_analyzer = "rust-analyzer",
 	tombi = "tombi",
-	visualforce_ls = "visualforce-language-server",
 	vtsls = "vtsls",
 	vue_ls = "vue-language-server",
 	yamlls = "yaml-language-server",
