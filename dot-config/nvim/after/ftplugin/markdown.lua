@@ -1,3 +1,8 @@
+-- LSP hover floats are markdown too
+if vim.bo.buftype == "" then
+	vim.opt_local.spell = true
+end
+
 -- Follow the markdown link/autolink/image/file under the cursor with `gx`.
 -- Falls back to vim's default <cfile> behavior when no link node is found.
 

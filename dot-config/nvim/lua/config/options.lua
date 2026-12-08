@@ -43,6 +43,8 @@ vim.opt.synmaxcol = 300 -- Syntax highlighting limit
 vim.opt.list = true -- Displays whitespace where the cursor is.
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 
+vim.opt.spelllang = "en_gb" -- spell is enabled per filetype in after/ftplugin
+
 -- File handling
 vim.opt.undofile = true -- Persistent undo
 vim.opt.undodir = vim.fn.expand("~/.vim/undodir") -- Undo directory
@@ -56,9 +58,9 @@ vim.opt.mouse = "a" -- Enable mouse support
 -- Split behaviour
 vim.opt.splitright = true -- vertical splits
 vim.opt.splitbelow = true -- horizontal splits
+vim.opt.splitkeep = "screen" -- keep text in place when splits open
 
 -- preview substitions (:%s/foo/bar)
-vim.opt.splitkeep = "screen" -- keep text in place when splits open
 vim.opt.inccommand = "split"
 
 -- if performing an operation that would fail due to unsaved changes in the buffer (like `:q`),
