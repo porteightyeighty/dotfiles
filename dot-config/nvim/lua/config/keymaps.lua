@@ -52,6 +52,9 @@ vim.cmd("command! Q quit")
 
 -- Disable the command-line window (q: / q/ / q?) — almost always a typo.
 -- Still reachable via <C-f> from within command-line or search mode.
-vim.keymap.set("n", "q:", "<Nop>")
-vim.keymap.set("n", "q/", "<Nop>")
-vim.keymap.set("n", "q?", "<Nop>")
+-- Exempt while recording, where q ends the macro.
+for _, key in ipairs({ "q:", "q/", "q?" }) do
+	vim.keymap.set("n", key, function()
+		return vim.fn.reg_recording() ~= "" and key or ""
+	end, { expr = true })
+end
