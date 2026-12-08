@@ -55,8 +55,6 @@ return {
 				{ mode = "n", keys = "<Leader>x", desc = "+Trouble" },
 				{ mode = "n", keys = "<Leader>D", desc = "+Diff" },
 				{ mode = "x", keys = "<Leader>D", desc = "+Diff" },
-				{ mode = "n", keys = "<Leader>cd", desc = "+Debug print" },
-				{ mode = "x", keys = "<Leader>cd", desc = "+Debug print" },
 
 				-- Surround (mini.surround on gs prefix)
 				{ mode = "n", keys = "gs", desc = "+Surround" },
