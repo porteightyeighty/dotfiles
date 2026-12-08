@@ -127,7 +127,7 @@ hl.config({
 -- See https://wiki.hypr.land/Configuring/Layouts/Master-Layout/ for more
 hl.config({
     master = {
-        new_status = "master",
+        new_status = "slave",
         allow_small_split = true, -- else addmaster stops at 2 and thirds fail
     },
 })
