@@ -19,12 +19,22 @@ vim.opt.rtp:prepend(lazypath)
 -- core always loads; standard adds editing/nav QoL; full adds language tooling.
 local profile = vim.g.profile or "full"
 local spec = { { import = "plugins.core" } }
-if profile ~= "minimal" then
-	table.insert(spec, { import = "plugins.standard" })
+local function add_tier(tier, enabled)
+	if enabled then
+		table.insert(spec, { import = "plugins." .. tier })
+		return
+	end
+	-- cond = false, not omitted: `:Lazy sync` uninstalls plugins missing from the spec
+	for file in vim.fs.dir(vim.fn.stdpath("config") .. "/lua/plugins/" .. tier) do
+		local mod = require("plugins." .. tier .. "." .. file:gsub("%.lua$", ""))
+		for _, plugin in ipairs(type(mod[1]) == "string" and { mod } or mod) do
+			plugin.cond = false
+			table.insert(spec, plugin)
+		end
+	end
 end
-if profile == "full" then
-	table.insert(spec, { import = "plugins.full" })
-end
+add_tier("standard", profile ~= "minimal")
+add_tier("full", profile == "full")
 
 local vscode_plugins = { ["flash.nvim"] = true, ["mini.nvim"] = true, ["nvim-spider"] = true }
 
