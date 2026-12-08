@@ -67,7 +67,15 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		end
 
 		-- Navigation
-		map("n", "gd", vim.lsp.buf.definition, "[G]oto [D]efinition")
+		map("n", "gd", function()
+			Snacks.picker.lsp_definitions()
+		end, "[G]oto [D]efinition")
+		map("n", "grr", function()
+			Snacks.picker.lsp_references()
+		end, "[G]oto [R]eferences")
+		map("n", "gO", function()
+			Snacks.picker.lsp_symbols()
+		end, "Document Symbols")
 		map("n", "gI", vim.lsp.buf.implementation, "[G]oto [I]mplementation")
 		map("n", "gD", vim.lsp.buf.declaration, "[G]oto [D]eclaration")
 
@@ -79,7 +87,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 		-- Code actions
 		map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "[C]ode [A]ction")
-		map("n", "<leader>cw", vim.lsp.buf.workspace_symbol, "[C]ode [W]orkspace Symbols")
+		map("n", "<leader>cw", function()
+			Snacks.picker.lsp_workspace_symbols()
+		end, "[C]ode [W]orkspace Symbols")
 
 		-- Inlay hints (off by default; toggle with <leader>ch)
 		local client = vim.lsp.get_client_by_id(ev.data.client_id)
