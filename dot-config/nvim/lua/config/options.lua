@@ -44,7 +44,6 @@ vim.opt.list = true -- Displays whitespace where the cursor is.
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 
 -- File handling
-vim.opt.writebackup = false -- Don't create backup before writing
 vim.opt.undofile = true -- Persistent undo
 vim.opt.undodir = vim.fn.expand("~/.vim/undodir") -- Undo directory
 vim.opt.updatetime = 300 -- Faster completion
