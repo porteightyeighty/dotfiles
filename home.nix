@@ -56,6 +56,7 @@ lib.mkMerge [
     universal-ctags
     neovim
     tree-sitter
+    nixd
     python3
 
     nodejs_24
