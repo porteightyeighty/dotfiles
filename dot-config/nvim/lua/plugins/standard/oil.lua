@@ -1,6 +1,6 @@
 return {
 	"stevearc/oil.nvim",
-	dependencies = { "echasnovski/mini.nvim" },
+	dependencies = { "nvim-mini/mini.nvim" },
 	cmd = "Oil",
 	keys = {
 		{ "-", "<cmd>Oil<cr>", desc = "Open parent directory (oil)" },
