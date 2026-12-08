@@ -1,7 +1,7 @@
 return {
 	"xixiaofinland/sf.nvim",
 	dependencies = { "nvim-treesitter/nvim-treesitter", "ibhagwan/fzf-lua" },
-	ft = { "apex", "sosl", "soql", "javascript", "html" },
+	ft = { "apex", "sosl", "soql" },
 	cmd = { "SF" },
 	opts = {
 		enable_hotkeys = false,
