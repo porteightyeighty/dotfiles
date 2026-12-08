@@ -15,6 +15,8 @@ return {
 				"checkstyle",
 				"ruff",
 				"prettier",
+				"stylua",
+				"shellcheck",
 			})
 			require("mason-tool-installer").setup({
 				ensure_installed = mason_names,

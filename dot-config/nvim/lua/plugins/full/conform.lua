@@ -52,6 +52,7 @@ return { -- Autoformat
 			apex = { "prettier" },
 			java = { "google-java-format" },
 			xml = { "xmllint" },
+			nix = { lsp_format = "never" },
 			css = { "prettier" },
 			html = function(bufnr)
 				-- Aura files are html here, but prettier has no parser for them

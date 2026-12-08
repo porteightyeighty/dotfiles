@@ -58,6 +58,7 @@ vim.lsp.config("rust_analyzer", {
 
 local lsp_names = vim.tbl_keys(servers)
 vim.lsp.enable(lsp_names)
+vim.lsp.enable("nixd") -- from home.nix; Mason lacks it
 
 vim.diagnostic.config({
 	virtual_text = true,
