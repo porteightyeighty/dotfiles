@@ -78,6 +78,7 @@ return {
 		})
 		-- require('mini.cmdline').setup({})
 		require("mini.icons").setup({})
+		MiniIcons.mock_nvim_web_devicons()
 		require("mini.move").setup({})
 		require("mini.pairs").setup({})
 		local gen_loader = require("mini.snippets").gen_loader
