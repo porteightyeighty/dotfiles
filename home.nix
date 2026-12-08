@@ -348,9 +348,9 @@ lib.mkMerge [
           [ -x "$candidate" ] && { ZSH="$candidate"; break; }
         done
         [ -n "$ZSH" ] || ZSH="${config.programs.zsh.package}/bin/zsh"
-        CURRENT="$(getent passwd "$USER" 2>/dev/null | cut -d: -f7)"
-        chsh=chsh
-        sudo=sudo
+        CURRENT="$(/usr/bin/getent passwd "$USER" 2>/dev/null | cut -d: -f7)"
+        chsh=/usr/bin/chsh
+        sudo=/usr/bin/sudo
       fi
       if [ "$CURRENT" != "$ZSH" ]; then
         if ! ${pkgs.gnugrep}/bin/grep -qxF "$ZSH" /etc/shells; then
