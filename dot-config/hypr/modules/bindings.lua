@@ -204,6 +204,7 @@ hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("loginctl lock-session"), { de
 -- if it's already open instead of spawning a duplicate.
 hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("picker wifitui"), { description = "WiFi picker (wifitui)" })
 hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd("picker bluetui"), { description = "Bluetooth picker (bluetui)" })
+hl.bind(mainMod .. " + CTRL + A", hl.dsp.exec_cmd("picker wiremix"), { description = "Audio picker (wiremix)" })
 
 -- Laptop multimedia keys, routed through swayosd-client so each press draws an
 -- OSD. swayosd drives WirePlumber itself, but not brightness: its --brightness
