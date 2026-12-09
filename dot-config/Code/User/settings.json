@@ -1,0 +1,8 @@
+{
+    "extensions.experimental.affinity": {
+        "asvetliakov.vscode-neovim": 1
+    },
+    "xml.server.vmargs": "-Xmx1024M",
+    "redhat.telemetry.enabled": true,
+    "salesforcedx-vscode-apex.java.home": "~/.sdkman/candidates/java/current"
+}

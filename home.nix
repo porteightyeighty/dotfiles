@@ -507,6 +507,10 @@ lib.mkMerge [
   xdg.configFile."opencode" = {
     source = link "dot-config/opencode";
   };
+  # Only settings.json: the rest of Code/User is VS Code's own state.
+  home.file.${if pkgs.stdenv.hostPlatform.isDarwin
+    then "Library/Application Support/Code/User/settings.json"
+    else ".config/Code/User/settings.json"}.source = link "dot-config/Code/User/settings.json";
 }
 (lib.mkIf isDesktop {
   # Generated at build time from dot-config/themes/<name>/palette.nix.

@@ -19,7 +19,8 @@ no tests, no CI — verification is running the switch.
 ## Hybrid config model
 
 - **Live symlinked config** (edit in repo → takes effect immediately, no switch):
-  `dot-config/{nvim,yazi,opencode}` (both OSes),
+  `dot-config/{nvim,yazi,opencode}` and `dot-config/Code/User/settings.json`
+  (both OSes; VS Code's path differs on macOS),
   `dot-config/{foot,hypr,waybar,mako,fuzzel,swayosd}` (Linux),
   `dot-config/ghostty` (macOS), `dot-config/swaylock/swaylock.base`,
   `dot-local/bin/*` (`~/.local/bin`), and `dot-zshrc` (sourced by the generated
