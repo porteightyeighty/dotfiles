@@ -3,6 +3,8 @@
         "asvetliakov.vscode-neovim": 1
     },
     "xml.server.vmargs": "-Xmx1024M",
-    "redhat.telemetry.enabled": true,
-    "salesforcedx-vscode-apex.java.home": "~/.sdkman/candidates/java/current"
+    "editor.minimap.enabled": false,    "redhat.telemetry.enabled": false,
+    "telemetry.telemetryLevel": "off",
+    "salesforcedx-vscode-core.telemetry.enabled": false,
+    "salesforcedx-vscode-apex.java.home": "~/.sdkman/candidates/java/21.0.13.1+2-tem"
 }
