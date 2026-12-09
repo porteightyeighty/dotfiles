@@ -43,11 +43,24 @@ case "$action" in
     ;;
   # Lock routes through logind (as hypridle and the SUPER+CTRL+L bind do);
   # sleep/power/reboot use systemctl, matching hypridle.conf's suspend hook.
+  # Profiles go through the power-profiles D-Bus API (tuned-ppd), the same
+  # switch GNOME flips; signal 8 refreshes waybar's custom/power-profile.
   power)
-    LABELS=( "Lock" "Sleep" "Shutdown" "Reboot" "Log out" )
+    PPD=( org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile )
+    PROFILES=( power-saver balanced performance )
+    NAMES=( "Power Saver" "Balanced" "Performance" )
+    active=$(busctl get-property "${PPD[@]}" || true)
+    for j in 0 1 2; do
+      [ "$active" = "s \"${PROFILES[$j]}\"" ] && NAMES[$j]="● ${NAMES[$j]}"
+    done
+    LABELS=( "Lock" "Sleep" "Shutdown" "Reboot" "Log out" "${NAMES[@]}" )
     ACTIONS=( "loginctl lock-session" "systemctl suspend" "systemctl poweroff" "systemctl reboot" "hyprctl dispatch hl.dsp.exit()" )
     i=$(pick power)
     [ -z "$i" ] && exit 0
+    if [ "$i" -ge "${#ACTIONS[@]}" ]; then
+      busctl set-property "${PPD[@]}" s "${PROFILES[$((i - ${#ACTIONS[@]}))]}"
+      exec pkill -RTMIN+8 waybar
+    fi
     exec ${ACTIONS[$i]}
     ;;
   *)
