@@ -10,7 +10,7 @@
 
   "modules-left": ["hyprland/workspaces", "hyprland/submap"],
   "modules-center": ["hyprland/window"],
-  "modules-right": ["tray", "network", "bluetooth", "backlight", "pulseaudio", "battery", "clock"],
+  "modules-right": ["tray", "network", "bluetooth", "backlight", "pulseaudio", "custom/power-profile", "battery", "clock"],
 
   "hyprland/workspaces": {
     "on-click": "activate",
@@ -63,6 +63,15 @@
     "format-muted": "󰝟 muted",
     "format-icons": ["", "", ""],
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+
+  // Empty output on balanced hides the module; `settings` sends signal 8 on change.
+  "custom/power-profile": {
+    "exec": "case $(busctl get-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile) in *power-saver*) echo 󰌪;; *performance*) echo 󰓅;; esac",
+    "interval": 30,
+    "signal": 8,
+    "tooltip": false,
+    "on-click": "settings"
   },
 
   "battery": {
