@@ -25,10 +25,17 @@ SYSTEM_PKGS=(
   swaylock       # lock screen — see the PAM note above
   mate-polkit    # polkit agent — see the PAM note above
   ladspa-swh-plugins  # compressor and limiter for dialogue-boost
+  oo7-daemon     # secret service (Tuta, gh); replaced gnome-keyring in F45
+  pam_oo7        # unlocks it at GDM login
 )
 
 echo "==> Installing system packages"
 sudo dnf install -y "${SYSTEM_PKGS[@]}"
+
+# Fedora ships oo7-daemon disabled and it is not D-Bus activatable, so without
+# this apps find no secret service after a reboot.
+echo "==> Enabling the oo7 secret service"
+systemctl --user enable oo7-daemon.service
 
 # ── GPU drivers for nix packages ──────────────────────────────────────────
 # nixpkgs' Mesa looks for the DRI driver in /run/opengl-driver, which no FHS
